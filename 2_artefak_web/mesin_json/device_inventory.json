@@ -1,0 +1,43 @@
+{
+  "registry_usbstor": [
+    {
+      "serial": "4C530012450531101593",
+      "vendor": "SanDisk",
+      "product": "Cruzer_Fit",
+      "first_insert": null,
+      "last_insert": null,
+      "last_removal": null,
+      "source": "HKLM\\SYSTEM\\CurrentControlSet\\Enum\\USBSTOR",
+      "locator": "line 2"
+    },
+    {
+      "serial": "4C530012550531106501",
+      "vendor": "SanDisk",
+      "product": "Cruzer_Fit",
+      "first_insert": null,
+      "last_insert": null,
+      "last_removal": null,
+      "source": "HKLM\\SYSTEM\\CurrentControlSet\\Enum\\USBSTOR",
+      "locator": "line 3"
+    }
+  ],
+  "setupapi_first_install": [
+    {
+      "serial": "4C530012450531101593",
+      "vendor": "SanDisk",
+      "product": "Cruzer_Fit",
+      "local_time": "2015-03-23 14:31:10",
+      "time": "2015-03-23T18:31:10.593000+00:00",
+      "locator": "line 55402"
+    },
+    {
+      "serial": "4C530012550531106501",
+      "vendor": "SanDisk",
+      "product": "Cruzer_Fit",
+      "local_time": "2015-03-24 09:58:32",
+      "time": "2015-03-24T13:58:32.859000+00:00",
+      "locator": "line 56340"
+    }
+  ],
+  "note": "Waktu Registry kosong (plugin Dissect tidak dapat membaca properti pada image ini)."
+}

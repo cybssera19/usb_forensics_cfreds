@@ -1,0 +1,71 @@
+{
+  "records_per_group": {
+    "fs_usb": 82,
+    "usnjrnl": 412,
+    "jumplist": 2,
+    "lnk": 2,
+    "setupapi": 2
+  },
+  "evidence_roots_per_group": {
+    "fs_usb": 41,
+    "usnjrnl": 412,
+    "jumplist": 2,
+    "lnk": 1,
+    "setupapi": 2
+  },
+  "usb_names_traced": [
+    "a_gift_from_you.gif",
+    "amalfi.bmp",
+    "bamboo~1.gif",
+    "barn.gif",
+    "blini.gif",
+    "boudicca.bmp",
+    "cactus.png",
+    "cave.png",
+    "cutty-~1.jpg",
+    "diary_#1d.txt",
+    "diary_#1p.txt",
+    "diary_#2d.txt",
+    "diary_#2p.txt",
+    "diary_#3d.txt",
+    "diary_#3p.txt",
+    "eggs.gif",
+    "forsyt~1.png",
+    "injera.gif",
+    "jack-o~1.tif",
+    "jump.jpg",
+    "landscape.png",
+    "leaf.jpg",
+    "my_favorite_cars.db",
+    "my_favorite_movies.7z",
+    "my_friends.svg",
+    "my_smartphone.png",
+    "new_year_calendar.one",
+    "new_years_day.jpg",
+    "oak-snow.jpg",
+    "orchid.png",
+    "piazza~1.jpg",
+    "pisa.jpg",
+    "spqr.jpg",
+    "stoneh~1.jpg",
+    "super_bowl.avi",
+    "tapas.gif",
+    "tomatoes.gif",
+    "wat.gif",
+    "winter_storm.amr",
+    "winter_whether_advisory.zip"
+  ],
+  "generic_names_not_traced": [
+    "desktop.ini",
+    "thumbs.db"
+  ],
+  "inputs_sha256": {
+    "D:\\RM\\data\\normalized\\usb02_complete.json": "1ed188e565f85bec44ec1dda97360d3e4da910865c59bc17bf22f93c54171a73",
+    "D:\\RM\\data\\metadata\\usb02_body.txt": "c157f1be35a108ccf21bc316c04f3930ca0cc04792ac01417c44ba736129a9ff",
+    "D:\\RM\\data\\artifacts\\pc-run2\\artifact-3.jsonl": "18ca15af66da833c2a10e02447957350dfc3491406de93983e561cff184775ed",
+    "D:\\RM\\data\\artifacts\\pc-run2\\artifact-1.jsonl": "d53e367ce52be8dc628ee3d00373f6bd1d52bdecbc62d5c04dff0174a0f947a9",
+    "D:\\RM\\data\\artifacts\\pc-run2\\artifact-2.jsonl": "aacb6885da04aa65b558c9b9760a2fa660af80a4d3c96687ae46db74dcc6397e",
+    "D:\\RM\\data\\artifacts\\pc-run2\\artifact-0.jsonl": "b012bdde834099b474f78a6ba3a1c76ad4950522419540ea19650ca8a910a102",
+    "D:\\RM\\data\\exports\\pc\\Windows\\inf\\setupapi.dev.log": "0588540a90ec22fd8f2118afdbaf7fe05c783e040c396422fe715ecc683665eb"
+  }
+}

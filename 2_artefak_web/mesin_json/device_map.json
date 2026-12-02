@@ -1,0 +1,9 @@
+{
+  "USB02": {
+    "image": "cfreds_2015_data_leakage_rm#2.dd",
+    "case_name": "RM#2",
+    "serial": "4C530012550531106501",
+    "source": "dokumentasi akuisisi NIST",
+    "status": "verified_against_nist_documentation"
+  }
+}

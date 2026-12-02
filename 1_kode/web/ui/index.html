@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RM Forensik</title>
+<style>
+:root{
+  --bg:#0C0D0E; --card:rgba(255,255,255,.05); --raised:rgba(255,255,255,.09); --inset:rgba(0,0,0,.24);
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --ink:#ECEEF3; --ink2:#9CA2B0; --ink3:#7C8290;
+  --accent:#E4F24A; --on-accent:#111311; --accent-soft:rgba(228,242,74,.13);
+  --ok:#3DDC97; --ok-soft:rgba(61,220,151,.14); --bad:#FF5F7E; --bad-soft:rgba(255,95,126,.12);
+  --run:#7FB8E6; --cut:#FFB547; --idle:#8C92A0;
+  --sans:"Geist","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --mono:"Geist Mono","Cascadia Mono",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:disabled{cursor:not-allowed;opacity:.38}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+input{font:inherit;color:inherit}
+#latar{position:fixed;inset:0;z-index:0;pointer-events:none}
+.glass{background:var(--card);border:1px solid var(--line);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 40px -8px rgba(0,0,0,.3)}
+.app{position:relative;z-index:1;height:100%;display:flex;gap:32px;padding:20px}
+
+/* sidebar */
+.side{width:248px;flex:none;border-radius:24px;padding:18px 12px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:0 8px 22px}
+.logo{display:grid;grid-template-columns:12px 12px;gap:2px}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--raised);border:1px solid var(--line2)}
+.logo i:first-child{background:var(--accent);border-color:transparent}
+.nitem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;color:var(--ink2);font-weight:500;width:100%;text-align:left;border:1px solid transparent}
+.nitem svg{color:var(--ink3);flex:none}
+.nitem:hover{background:rgba(255,255,255,.04)}
+.nitem.on{background:var(--raised);border-color:var(--line2);color:var(--ink);font-weight:600}
+.nitem.on svg.ic{color:var(--accent)}
+.nitem .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glabel{color:var(--ink3);font-size:12px;font-weight:500;padding:14px 8px 6px}
+.side .grow{flex:1}
+.sfoot{display:flex;align-items:center;gap:8px}
+.local{display:flex;align-items:center;gap:6px;padding:7px 12px 7px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#C9D0D6;background:rgba(255,255,255,.07);border:1px solid var(--line2)}
+.ibtn{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--raised);border:1px solid var(--line);color:var(--ink2)}
+.ibtn:hover{color:var(--ink)}
+.ibtn.on{color:var(--on-accent);background:var(--accent);border-color:transparent}
+
+/* main */
+main{flex:1;display:flex;flex-direction:column;gap:24px;padding-top:8px;overflow:hidden}
+.phead{display:flex;align-items:center;gap:12px;min-height:40px}
+.pname{display:flex;align-items:center;gap:8px;color:var(--ink2);font-weight:600;font-size:15px}
+.pname svg{color:var(--accent)}
+.jejak{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.jejak.ok{background:var(--ok-soft);color:var(--ok)} .jejak.bad{background:var(--bad-soft);color:var(--bad)}
+.steps{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--inset)}
+.steps button{display:flex;align-items:center;gap:8px;padding:7px 16px 7px 10px;border-radius:999px;color:var(--ink2);font-weight:500;font-size:13px;border:1px solid transparent}
+.steps button.on{background:var(--raised);border-color:var(--line2);color:var(--ink);font-weight:600}
+.num{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--raised);color:var(--ink2)}
+.on .num{background:var(--accent);color:var(--on-accent)}
+#view{flex:1;overflow:auto;padding:0 4px 4px 0}
+.col{display:flex;flex-direction:column;gap:20px}
+.split{display:flex;gap:20px;height:100%}
+.split>.col{flex:1}
+.head{display:flex;align-items:center;gap:12px}
+.head h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em}
+.head .sub{color:var(--ink3);font-size:15px;font-weight:500}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--accent);color:var(--on-accent)}
+.btn.sec{background:var(--raised);border:1px solid var(--line2)}
+.btn.warn{background:var(--cut);color:var(--bg)}
+.btn.sm{padding:5px 12px 5px 10px}
+.btn.block{width:100%;justify-content:center}
+.btn:hover:not(:disabled){filter:brightness(1.07)}
+
+/* lists */
+.list{border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:0 16px 0 18px;border-top:1px solid var(--line);height:50px}
+.row:first-child{border-top:0}
+.prep .row{height:56px}
+.row.click{cursor:pointer}
+.row.click:hover,.row.sel{background:rgba(255,255,255,.06)}
+.row.bad{background:rgba(255,95,126,.06)}
+.mk{position:relative;display:flex;flex:none}
+.chain .row:not(:last-child) .mk::after{content:"";position:absolute;left:9px;top:24px;width:2px;height:22px;border-radius:1px;background:var(--line2)}
+.chain .row.link .mk::after{background:var(--ok);opacity:.55}
+.no{font:500 12px var(--mono);color:var(--ink3);flex:none}
+.name{font-weight:600;flex:1;min-width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name.dim{color:var(--ink3)}
+.w150{width:150px;flex:none;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w210{width:210px;flex:none;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.path{flex:1;font:12.5px var(--mono);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.path.bad{color:var(--bad)}
+.path input{width:100%;background:var(--inset);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;font:12.5px var(--mono);outline:none}
+.path input:focus{border-color:var(--accent)}
+.muted{color:var(--ink3);font-size:12px;font-weight:500;white-space:nowrap}
+.mono{font-family:var(--mono)}
+.badnum{color:var(--bad)}
+.dur{width:56px;text-align:right}
+.bar{height:4px;border-radius:2px;background:var(--raised);overflow:hidden;width:120px;flex:none}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.bar.indet>i{width:35%;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+.chev{color:var(--ink3);display:flex;flex:none}
+.sel .chev{color:var(--ink)}
+.foot{display:flex;justify-content:flex-end}
+.empty{padding:28px;text-align:center;color:var(--ink3)}
+
+/* drawer */
+.drawer{width:420px;flex:none;border-radius:24px;padding:20px 22px 22px;display:flex;flex-direction:column;gap:20px;overflow:auto}
+.dh{display:flex;align-items:center;gap:10px}
+.dh h2{margin:0;font-size:18px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box{background:var(--inset);border-radius:14px;overflow:hidden}
+.box .kv{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line)}
+.box .kv:first-child{border-top:0}
+.box .kv .t{flex:1;font-weight:500}
+.sect{display:flex;flex-direction:column;gap:10px}
+.st{display:flex;align-items:center;gap:8px;color:var(--ink2);font-weight:600;font-size:13px}
+.log{background:var(--inset);border-radius:14px;padding:12px 14px;font:12px/1.7 var(--mono);color:var(--ink2);white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto;margin:0}
+.hist{display:flex;align-items:center;gap:10px;padding:5px 0;font-weight:500}
+.hist span{flex:1}
+.need{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--ink2)}
+.trow{height:auto !important;min-height:50px;padding-top:13px;padding-bottom:13px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink2);border:1px solid transparent}
+.chip.on{background:var(--raised);border-color:var(--line2);color:var(--ink)}
+.chip b{color:var(--ink);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+
+/* hasil */
+.sum{border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.big{display:flex;align-items:baseline;gap:10px}
+.big b{font-size:34px;font-weight:700}
+.big span{color:var(--ink2);font-size:15px;font-weight:500}
+.stack{display:flex;gap:3px;height:10px}
+.stack i{border-radius:5px;min-width:6px}
+.v{width:130px;text-align:right;font:12.5px var(--mono);color:var(--ink3);flex:none}
+.v2{width:130px;font:500 12.5px var(--mono);flex:none}
+
+/* dasbor */
+/* dasbor: satu blok utama, lalu angka pendukung */
+.hero{border-radius:20px;padding:22px 24px;display:flex;gap:28px;align-items:stretch;flex-wrap:wrap}
+.hero .left{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.hero .ttl{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.hero .ttl svg{color:var(--accent);flex:none}
+.hero .prog{display:flex;align-items:center;gap:12px}
+.hero .pbar{flex:1;width:auto;height:8px;border-radius:4px}
+.hero .right{flex:0 0 232px;display:flex;flex-direction:column;justify-content:center;gap:10px;
+  padding-left:24px;border-left:1px solid var(--line)}
+.hero .nxt{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.fsteps{display:flex;align-items:center;flex-wrap:wrap;row-gap:8px}
+.fstep{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--ink3)}
+.fstep.done{color:var(--ink2)}
+.fstep.on{color:var(--ink);font-weight:600}
+.fstep svg{opacity:.7}
+.fstep.on svg,.fstep.done svg{opacity:1}
+.fsteps b.ln{width:18px;height:1px;background:var(--line2);margin:0 10px;flex:none}
+.htuj{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--ink2)}
+.htuj svg{color:var(--accent);flex:none}
+.tl{padding:8px 20px 6px}
+.tlrow{display:flex;gap:13px;align-items:flex-start;padding:8px 0}
+.tlrow .tm{width:58px;flex:none;text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--ink2);padding-top:2px;font-variant-numeric:tabular-nums}
+.tlrow.off .tm{color:var(--ink3)}
+.tlrail{width:11px;flex:none;display:flex;justify-content:center;position:relative;align-self:stretch}
+.tlrail .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:6px;z-index:1;flex:none}
+.tlrow.off .tlrail .dot{background:transparent;border:1.5px dashed var(--ink3)}
+.tlrow:not(:last-child) .tlrail::after{content:"";position:absolute;top:18px;bottom:-12px;left:5px;width:1px;background:rgba(255,255,255,.18)}
+.tlrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tlrow .tx b{font-size:13.5px;font-weight:600}
+.tlrow.off .tx b{color:var(--ink3);font-weight:500}
+.tlrow .tx>span{font-size:12.5px;color:var(--ink2);line-height:1.5}
+.tlrow.off .tx>span{color:var(--ink3)}
+.tlrow .tlsrc{font-size:11.5px;color:var(--ink3);font-family:var(--mono)}
+.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--ink3);font-size:12px;font-weight:500}
+.legend span{display:flex;align-items:center;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));gap:16px}
+.stat{border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.stat .n{font-size:30px;font-weight:700} .stat .n small{font-size:15px;color:var(--ink3);font-weight:500;margin-left:4px}
+.stat .l{color:var(--ink2);font-weight:500;font-size:13px}
+.projs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lhead{display:flex;align-items:center;gap:12px;padding:4px 2px 0}
+.lhead h2{margin:0;font-size:15px;font-weight:600}
+.actrow{display:flex;align-items:center;gap:12px;padding:8px 20px 4px;color:var(--ink3);font-size:12px;font-weight:500}
+.det{border-top:1px solid var(--line2)}
+.det summary{padding:12px 20px;cursor:pointer;color:var(--ink2);font-size:13px;list-style:none}
+.det summary::-webkit-details-marker{display:none}
+.det summary::before{content:"›";display:inline-block;margin-right:8px;color:var(--ink3);transition:transform .18s}
+.det[open] summary::before{transform:rotate(90deg)}
+.det summary:hover{color:var(--ink)}
+.detbody{padding:0 20px 14px 36px;color:var(--ink3);font-size:12.5px;line-height:1.6}
+.detrow{display:flex;gap:10px;padding:4px 0;color:var(--ink2)}
+.detrow .no{color:var(--ink3)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:12.5px;
+  background:var(--inset);border:1px solid var(--line2);color:var(--ink2)}
+.chip:hover{border-color:var(--ink3);color:var(--ink)}
+.chip.on{border-color:var(--accent);color:var(--ink);background:var(--raised)}
+.chip b{font-variant-numeric:tabular-nums}
+.ev{font-size:11.5px;color:var(--ink2);background:var(--inset);border:1px solid var(--line2);
+  border-radius:7px;padding:3px 9px;line-height:1.4}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;padding:10px 20px 16px}
+.goal{display:flex;flex-direction:column;gap:7px;align-items:flex-start;text-align:left;padding:13px 15px;
+  border-radius:14px;background:var(--inset);border:1px solid var(--line2);transition:border-color .15s,background .15s}
+.goal:hover:not(:disabled){border-color:var(--ink3);background:var(--raised)}
+.goal.on{border-color:var(--accent);background:var(--raised)}
+.goal:disabled{opacity:.5;cursor:not-allowed}
+.goal .gh{display:flex;align-items:center;gap:9px;font-size:14px}
+.goal .gq{color:var(--ink2);font-size:12.5px;line-height:1.45}
+.goal .gk{color:var(--bad);font-size:12px}
+.outpath{padding:9px 12px;border-radius:10px;background:var(--inset);border:1px solid var(--line2);font-size:12.5px;color:var(--ink2)}
+.proj{border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:16px;text-align:left;width:100%}
+.proj:hover{border-color:var(--line2)}
+.proj .h{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+.proj .h svg{color:var(--accent)}
+.pchain{display:flex;align-items:center}
+.pchain i{flex:1;height:2px;border-radius:1px;background:var(--line2);margin:0 2px}
+.pchain i.ok{background:var(--ok);opacity:.55}
+.pfoot{display:flex;align-items:center;gap:10px}
+.pbar{width:140px;height:6px;border-radius:3px;background:var(--raised);overflow:hidden}
+.pbar i{display:block;height:100%}
+.jbadge{width:26px;height:22px;border-radius:999px;display:grid;place-items:center;background:var(--ok-soft);color:var(--ok)}
+.jbadge.bad{background:var(--bad-soft);color:var(--bad)}
+
+/* modal */
+.scrim{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.5);display:grid;place-items:center}
+.modal{width:480px;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:16px;background:rgba(22,24,26,.85)}
+.modal h2{margin:0;font-size:20px}
+.field{display:flex;flex-direction:column;gap:6px;color:var(--ink2);font-size:13px;font-weight:500}
+.field input{background:var(--inset);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:14px;outline:none}
+.field input:focus{border-color:var(--accent)}
+.field input.mono{font:13px var(--mono)}
+
+.toast{position:fixed;right:24px;bottom:24px;z-index:20;border-radius:14px;padding:12px 16px;display:flex;gap:10px;align-items:center;font-weight:500;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.mockflag{position:fixed;right:24px;top:8px;z-index:5;font-size:11px;color:var(--ink3)}
+.spin{animation:spin 1s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin,.bar.indet>i{animation:none}}
+@media (max-width:1100px){.drawer{width:340px}.projs{grid-template-columns:minmax(0,1fr)}}
+/* tambahan untuk antarmuka nyata */
+.mh{display:flex;align-items:center;gap:12px}
+.mh h2{flex:1}
+.mf{display:flex;gap:10px;justify-content:flex-end}
+.modal.lebar{width:580px}
+.num-in,.txt-in{background:var(--inset);border:1px solid var(--line2);border-radius:10px;
+  padding:7px 10px;font-size:13px;color:var(--ink);outline:none;flex:none}
+.num-in{width:78px;text-align:right;font-variant-numeric:tabular-nums}
+.txt-in{width:230px;font:12.5px var(--mono)}
+.num-in:focus,.txt-in:focus{border-color:var(--accent)}
+.segm{display:flex;gap:2px;padding:2px;border-radius:10px;background:var(--inset);border:1px solid var(--line2);flex:none}
+.seg{padding:5px 11px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--ink3);background:none;border:none;cursor:pointer}
+.seg:hover{color:var(--ink)}
+.seg.on{background:var(--raised);color:var(--ink)}
+.row.dim,.row.dim *{color:var(--ink3)}
+.jejak.ok{color:var(--ok)} .jejak.bad{color:var(--bad)}
+a.btn{text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="latar" aria-hidden="true"></canvas>
+
+<div class="app">
+  <aside class="side glass">
+    <div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span>RM Forensik</div>
+    <button class="nitem" data-go="dasbor" id="navDasbor"><svg class="ic" width="17" height="17"><use href="#i-grid"/></svg><span class="t">Dasbor</span></button>
+    <div class="glabel">Kasus</div>
+    <div id="projlist"></div>
+    <button class="nitem" data-act="newproj"><svg width="17" height="17"><use href="#i-plus"/></svg><span class="t">Kasus baru</span></button>
+    <div class="grow"></div>
+    <div class="sfoot">
+      <span class="local" title="Berjalan di 127.0.0.1. Tidak ada data yang diunggah."><svg width="15" height="15"><use href="#i-shield"/></svg>Lokal</span>
+      <span class="sp"></span>
+      <button class="ibtn" id="bell" title="Notifikasi saat tahap selesai"><svg width="17" height="17"><use href="#i-bell"/></svg></button>
+    </div>
+  </aside>
+  <main>
+    <div class="phead" id="phead"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="modal"></div>
+<div class="toast glass" id="toast"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-folder" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.4l2 2.5h8.6A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="4" y="4" width="7" height="9" rx="1.8"/><rect x="13" y="4" width="7" height="5" rx="1.8"/><rect x="13" y="11" width="7" height="9" rx="1.8"/><rect x="4" y="15" width="7" height="5" rx="1.8"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-chain" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></g></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 10.5A7.7 7.7 0 0 0 5.6 7.4L4 9"/><path d="M4 4.5V9h4.5"/><path d="M4.5 13.5a7.7 7.7 0 0 0 13.9 3.1L20 15"/><path d="M20 19.5V15h-4.5"/></g></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" d="M8 5.6v12.8a.9.9 0 0 0 1.4.8l10-6.4a.9.9 0 0 0 0-1.5l-10-6.4A.9.9 0 0 0 8 5.6z"/></symbol>
+  <symbol id="i-playall" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M4 6.4v11.2a.8.8 0 0 0 1.3.6l7.4-5.6a.8.8 0 0 0 0-1.2L5.3 5.8A.8.8 0 0 0 4 6.4z"/><path d="M13 6.4v11.2a.8.8 0 0 0 1.3.6l7.4-5.6a.8.8 0 0 0 0-1.2l-7.4-5.6a.8.8 0 0 0-1.3.6z"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></g></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5v-5a5.5 5.5 0 0 1 11 0v5l1.5 1.5h-14z"/><path d="M10 20.5h4"/></g></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19 6v5.6c0 4.3-2.9 8-7 9.2-4.1-1.2-7-4.9-7-9.2V6z"/><rect x="9.3" y="11" width="5.4" height="4.3" rx="1"/><path d="M10.4 11V9.9a1.6 1.6 0 0 1 3.2 0V11"/></g></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></g></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7.5 10 2.5 2.5-2.5 2.5"/><path d="M12.5 15h4"/></g></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4.5v4h4"/><path d="M12 8v4.2l2.8 1.8"/></g></symbol>
+  <symbol id="m-selesai" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#3DDC97"/><path d="m6.2 10.3 2.5 2.5 5.1-5.3" stroke="#0C0D0E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="m-gagal" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#FF5F7E"/><path d="M7.2 7.2l5.6 5.6M12.8 7.2l-5.6 5.6" stroke="#0C0D0E" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="m-jalan" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" stroke="#7FB8E6" stroke-opacity=".25" stroke-width="2.2" fill="none"/><path d="M10 2.5a7.5 7.5 0 0 1 7.5 7.5" stroke="#7FB8E6" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="m-terputus" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#FFB547"/><path d="M8 6.8v6.4M12 6.8v6.4" stroke="#0C0D0E" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="m-terkunci" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#3A3F4B"/><rect x="6.9" y="9.2" width="6.2" height="4.6" rx="1" fill="#C9CDD6"/><path d="M8.3 9.2V7.9a1.7 1.7 0 0 1 3.4 0v1.3" stroke="#C9CDD6" stroke-width="1.4" fill="none"/></symbol>
+  <symbol id="m-belum" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" stroke="#8C92A0" stroke-width="1.6" stroke-dasharray="2.6 2.6" fill="none"/></symbol>
+</svg>
+
+
+<script>
+/* RM Forensik, lapisan antarmuka.
+   Seluruh isi halaman berasal dari API lokal. Tidak ada temuan, jumlah, waktu,
+   atau nama berkas yang ditulis di berkas ini. */
+{
+/* ===================================================================== latar */
+const cv = document.getElementById('latar');
+function drawLatar(){
+  const dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W+'px'; cv.style.height = H+'px';
+  const g = cv.getContext('2d'); g.scale(dpr,dpr);
+  g.fillStyle = '#0C0D0E'; g.fillRect(0,0,W,H);
+  const S = 12, c = 9, cols = Math.ceil(W/S), rows = Math.ceil(H/S);
+  for(let x=0;x<=W;x+=S) g.fillStyle='rgba(255,255,255,.028)', g.fillRect(x,0,1,H);
+  for(let y=0;y<=H;y+=S) g.fillRect(0,y,W,1);
+  let seed = 7; const rnd = () => (seed = seed*16807 % 2147483647) / 2147483647;
+  for(let i=0;i<Math.round(cols*rows/110);i++){
+    const r = Math.floor(rnd()*rows), c0 = Math.floor(rnd()*cols), len = 3 + Math.floor(rnd()*rnd()*28), k = rnd();
+    let col, op;
+    if(k < .05){ col='255,95,126'; op=.22; }
+    else if(k < .62){ col='255,255,255'; op=(.05+rnd()*.07)*.55; }
+    else { col='228,242,74'; op=Math.min(.2,(.12+rnd()*.4)*.55); }
+    g.fillStyle = `rgba(${col},${op})`;
+    for(let j=0;j<len && c0+j<cols;j++){ const x=(c0+j)*S+2, y=r*S+2;
+      g.beginPath(); g.roundRect ? g.roundRect(x,y,c,c,1.5) : g.rect(x,y,c,c); g.fill(); }
+  }
+  const vg = g.createRadialGradient(W*.55,H*.45,0,W*.55,H*.45,Math.max(W,H)*.6);
+  vg.addColorStop(0,'rgba(12,13,14,.75)'); vg.addColorStop(.6,'rgba(12,13,14,.35)'); vg.addColorStop(1,'rgba(12,13,14,0)');
+  g.fillStyle = vg; g.fillRect(0,0,W,H);
+}
+drawLatar(); let rt; addEventListener('resize', () => { clearTimeout(rt); rt=setTimeout(drawLatar,150); });
+
+/* =============================================================== pembantu */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABEL = {belum:'Belum dijalankan', jalan:'Berjalan', selesai:'Selesai', gagal:'Gagal',
+               terputus:'Terputus', terkunci:'Belum bisa dijalankan'};
+const ic = (id,s=16) => `<svg width="${s}" height="${s}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const mk = (st,s=20) => `<svg width="${s}" height="${s}" role="img" aria-label="${LABEL[st]||st}" ${st==='jalan'?'class="spin"':''}><title>${LABEL[st]||st}</title><use href="#m-${st}"/></svg>`;
+const ekor = p => String(p||'').split(/[\\/]/).filter(Boolean).pop() || p || '';
+
+function toast(html){ const t=$('#toast'); t.innerHTML=html; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),3600); }
+
+async function panggil(metode, jalur, isi){
+  const o = {method:metode, headers:{}};
+  if(isi !== undefined){ o.headers['content-type']='application/json'; o.body=JSON.stringify(isi); }
+  let r;
+  try { r = await fetch(jalur, o); }
+  catch(e){ S.galat = 'Server lokal tidak terjangkau. Jalankan python app.py lalu muat ulang halaman.';
+            render(); throw e; }
+  S.galat = null;
+  const t = await r.text();
+  let d = null; try { d = t ? JSON.parse(t) : null; } catch(e){ d = {error:t.slice(0,300)}; }
+  if(!r.ok){ const pesan = (d && d.error) || ('Galat '+r.status); toast(esc(pesan)); throw new Error(pesan); }
+  return d;
+}
+const api = { get:(j)=>panggil('GET',j), post:(j,b)=>panggil('POST',j,b===undefined?{}:b) };
+
+/* ================================================================== keadaan */
+const S = { page:'dasbor', k:null, daftar:[], perkakas:{}, mesin:{}, bekerja:false,
+            temuan:null, kronologi:null, laporan:null, sel:null, log:'', saring:null,
+            telusur:null, galat:null, tujuanPilihan:[] };
+const HAL = ['dasbor','persiapan','jalankan','hasil','laporan'];
+const TAHAP = [['persiapan','Barang bukti'],['jalankan','Pemeriksaan'],['hasil','Temuan'],['laporan','Laporan']];
+const hp = location.hash.slice(1); if(HAL.includes(hp)) S.page = hp;
+
+function go(p){ S.page=p; if(location.hash.slice(1)!==p) location.hash=p; render(); muat(); }
+addEventListener('hashchange', () => { const p=location.hash.slice(1);
+  if(HAL.includes(p) && p!==S.page){ S.page=p; render(); muat(); } });
+
+const rencana = () => (S.k && S.k.rencana) || null;
+const langkah = () => (rencana() || {}).langkah || [];
+const fase = () => { const r = rencana();
+  if(!S.k || !S.k.pindai || !S.k.tujuan || !S.k.izin || !r) return 0;
+  if(r.selesai >= r.langkah.length && r.langkah.length) return 2;
+  return 1; };
+
+/* =================================================================== muat */
+async function muat(){
+  const d = await api.get('/api/keadaan');
+  S.k = d.kasus; S.daftar = d.daftar || []; S.perkakas = d.perkakas || {};
+  S.mesin = d.mesin || {}; S.bekerja = !!d.bekerja;
+  if(S.k && S.k.pindai && !S.tujuanPilihan.length) S.tujuanPilihan = [];
+  if(S.page==='hasil' && S.k && S.k.izin){
+    [S.kronologi, S.temuan] = await Promise.all([api.get('/api/kronologi'), api.get('/api/temuan')]);
+  }
+  if(S.page==='laporan' && S.k && S.k.izin) S.laporan = await api.get('/api/laporan');
+  if(S.page==='jalankan' && S.k && S.k.izin){
+    const l = langkah();
+    if(!S.sel || !l.find(x=>x.id===S.sel))
+      S.sel = (l.find(x=>x.status==='jalan') || l.find(x=>x.status==='gagal') || l[0] || {}).id;
+    if(S.sel){ const r = await api.get('/api/log/'+S.sel); S.log = r.log||''; }
+  }
+  render();
+}
+
+let kunciAuto = false;
+setInterval(async () => {
+  if(S.galat || $('#modal').innerHTML) return;
+  if(!(S.page==='jalankan' || S.page==='dasbor')) return;
+  if(!(S.bekerja || (S.k && S.k.sedang))) { if(S.page!=='jalankan') return; }
+  try { await muat(); } catch(e){ return; }
+  const r = rencana();
+  if(S.page==='jalankan' && r && r.langkah.length && r.selesai===r.langkah.length && !kunciAuto){
+    kunciAuto = true; toast('Seluruh langkah selesai, membuka Temuan');
+    setTimeout(()=>{ if(S.page==='jalankan') go('hasil'); }, 1100);
+  }
+}, 2000);
+
+/* ================================================================ kerangka */
+function renderSide(){
+  $('#navDasbor').classList.toggle('on', S.page==='dasbor');
+  $('#projlist').innerHTML = S.daftar.map(b => `<button class="nitem ${S.k && S.k.kasus===b.folder && S.page!=='dasbor'?'on':''}"
+      data-buka="${esc(b.folder)}" title="${esc(b.folder)}">
+      <svg class="ic" width="17" height="17"><use href="#i-folder"/></svg><span class="t">${esc(b.nama)}</span></button>`).join('');
+}
+function renderHead(){
+  const h = $('#phead');
+  if(S.page==='dasbor' || !S.k){ h.innerHTML=''; h.style.display='none'; return; }
+  h.style.display='';
+  const j = S.k.jejak || {};
+  const chip = S.k.izin ? (j.utuh
+      ? `<span class="jejak ok" title="${j.entri} entri, rantai hash utuh">${ic('chain',14)}Jejak utuh</span>`
+      : `<span class="jejak bad" title="Rantai hash putus">${ic('chain',14)}Rusak di #${esc(j.rusak_di)}</span>`) : '';
+  const r = rencana();
+  const selesai = {persiapan: !!(S.k.izin && S.k.tujuan),
+                   jalankan: !!(r && r.langkah.length && r.selesai===r.langkah.length),
+                   hasil:false, laporan:false};
+  h.innerHTML = `<span class="pname" title="${esc(S.k.kasus)}">${ic('folder',18)}${esc(S.k.nama)}</span>${chip}<span class="sp"></span>
+    <nav class="steps">${TAHAP.map(([id,l],i)=>`<button class="${S.page===id?'on':''}" data-go="${id}">${
+      selesai[id]&&S.page!==id?mk('selesai',18):`<span class="num">${i+1}</span>`}${l}</button>`).join('')}</nav>`;
+}
+function render(){
+  renderSide(); renderHead();
+  if(S.galat){ $('#view').innerHTML = `<div class="col"><div class="head"><h1>Tidak terhubung</h1></div>
+      <div class="list glass"><div class="empty" style="padding:36px 28px;line-height:1.7">${esc(S.galat)}</div></div></div>`;
+    return; }
+  const peta = {dasbor:pDasbor, persiapan:pPersiapan, jalankan:pJalankan, hasil:pHasil, laporan:pLaporan};
+  $('#view').innerHTML = (peta[S.page] || pDasbor)();
+}
+
+/* =================================================================== dasbor */
+function kosong(judul, isi, aksi){
+  return `<div class="col"><div class="head"><h1>${esc(judul)}</h1></div>
+    <div class="list glass"><div class="empty" style="padding:40px 28px;line-height:1.7">${isi}
+      ${aksi?`<div style="margin-top:20px">${aksi}</div>`:''}</div></div></div>`;
+}
+
+function pDasbor(){
+  const daftar = S.daftar.map(b => `<button class="proj glass" data-buka="${esc(b.folder)}">
+      <div class="h">${ic('folder',18)}<span style="flex:1">${esc(b.nama)}</span></div>
+      <div class="path" style="font-size:12.5px">${esc(b.folder)}</div>
+      <div class="pfoot"><span class="muted" style="flex:1;color:var(--ink3)">keluaran ke ${esc(b.tulis)}</span>${ic('chev',15)}</div>
+    </button>`).join('');
+
+  if(!S.k) return `<div class="col">
+    <div class="head"><h1>Dasbor</h1><span class="sub">belum ada kasus yang dibuka</span></div>
+    <div class="hero glass"><div class="left">
+      <div class="ttl">${ic('folder',19)}Pilih direktori kasus</div>
+      <div class="muted" style="color:var(--ink2);white-space:normal;line-height:1.6">
+        Tunjuk satu folder yang memuat barang bukti. Isinya diperiksa apa adanya, lalu prosedur
+        disusun dari apa yang benar-benar ditemukan. Seluruh keluaran ditulis ke subfolder di dalam folder itu.</div></div>
+      <div class="right"><button class="btn pri sm" data-act="pilih">${ic('folder',14)}Pilih folder</button></div></div>
+    ${daftar?`<div class="lhead"><h2>Kasus terakhir</h2></div><div class="projs">${daftar}</div>`:''}
+  </div>`;
+
+  const k = S.k, p = k.pindai, r = rencana();
+  const f = fase();
+  const A = !p            ? ['Pindai direktori kasus','persiapan','refresh','Direktori kasus belum dipindai. Pemindaian menentukan bukti apa yang tersedia.']
+    : !k.tujuan           ? ['Tentukan tujuan','persiapan','chev','Bukti sudah teridentifikasi. Tujuan pemeriksaan menentukan prosedur yang berlaku.']
+    : !k.izin             ? ['Setujui akses','persiapan','shield','Prosedur tersusun setelah pernyataan akses baca saja diberikan.']
+    : (r && r.selesai < r.langkah.length)
+                          ? ['Jalankan prosedur','jalankan','play','Langkah berikutnya: '+ ( (r.langkah.find(x=>x.status!=='selesai')||{}).nama || '-')]
+    :                       ['Lihat temuan','hasil','chev','Seluruh langkah prosedur selesai dijalankan.'];
+
+  const rantai = `<div class="fsteps">${TAHAP.map(([id,l],i)=>
+      `<span class="fstep ${i<f?'done':i===f?'on':''}">${mk(i<f?'selesai':'belum',16)}${l}</span>`
+      + (i<TAHAP.length-1?'<b class="ln"></b>':'')).join('')}</div>`;
+
+  const nCitra = p ? p.citra.length : 0;
+  const nJejak = p ? Object.values(p.artefak).filter(a=>a.status==='ada').length : 0;
+  const j = k.jejak || {};
+  return `<div class="col">
+    <div class="head"><h1>Dasbor</h1><span class="sub">${esc(k.nama)}</span></div>
+    <div class="hero glass">
+      <div class="left">
+        <div class="ttl">${ic('folder',19)}<span style="flex:1">${esc(k.nama)}</span>
+          ${k.izin?`<span class="jbadge ${j.utuh?'':'bad'}">${ic('chain',13)}</span>`:''}</div>
+        <div class="path" style="font-size:13px">${esc(k.kasus)}</div>
+        ${r?`<div class="htuj">${ic('shield',15)}${esc(r.nama)}</div>`:''}
+        ${rantai}
+      </div>
+      <div class="right">
+        <div class="muted" style="color:var(--ink2);white-space:normal;line-height:1.5">${esc(A[3])}</div>
+        <button class="btn pri sm" data-go="${A[1]}">${ic(A[2],14)}${esc(A[0])}</button>
+      </div></div>
+    <div class="stats">
+      <div class="stat glass"><span class="n">${p ? nCitra + nJejak : 0}</span>
+        <span class="l">${p?`Barang bukti teridentifikasi, ${nCitra} citra dan ${nJejak} jenis jejak`:'Barang bukti belum diidentifikasi'}</span></div>
+      <div class="stat glass"><span class="n">${r?r.selesai:0}<small>/${r?r.langkah.length:'—'}</small></span>
+        <span class="l">${r?'Langkah prosedur selesai':'Prosedur belum tersusun'}</span>
+        <span class="pbar" style="width:100%;height:4px;border-radius:2px"><i style="width:${r&&r.langkah.length?r.selesai/r.langkah.length*100:0}%;background:${r&&r.langkah.length&&r.selesai===r.langkah.length?'var(--ok)':'var(--accent)'}"></i></span></div>
+      <div class="stat glass"><span class="n" style="color:${j.utuh?'var(--ok)':'var(--bad)'}">${j.entri||0}</span>
+        <span class="l">Entri jejak SHA-256, rantai ${j.utuh?'utuh':'rusak di #'+(j.rusak_di||'?')}</span></div>
+    </div>
+    <div class="list glass"><div class="actrow"><span style="flex:1">Direktori keluaran</span></div>
+      <div class="row"><span class="mk" style="color:var(--accent)">${ic('folder',17)}</span>
+        <div class="path" style="font-size:13px">${esc(k.keluaran)}</div>
+        <span class="muted" style="color:var(--ink3)">seluruh hasil ditulis di sini</span></div></div>
+    ${daftar?`<div class="lhead"><h2>Kasus lain</h2></div><div class="projs">${
+      S.daftar.filter(b=>b.folder!==k.kasus).map(b => `<button class="proj glass" data-buka="${esc(b.folder)}">
+        <div class="h">${ic('folder',18)}<span style="flex:1">${esc(b.nama)}</span></div>
+        <div class="path" style="font-size:12.5px">${esc(b.folder)}</div></button>`).join('')}</div>`:''}
+  </div>`;
+}
+
+/* =============================================================== persiapan */
+function barisAlat(a){
+  return `<div class="row">${mk(a.ada?'selesai':'gagal',16)}<div class="w150">${esc(a.nama)}</div>
+    <div class="path" style="font-size:12.5px">${esc(a.ada ? (a.jalur||'terpasang') : a.guna)}</div>
+    ${a.ada?'':`<span class="muted" style="color:var(--bad)">${esc(a.pasang||'belum terpasang')}</span>`}</div>`;
+}
+
+function pPersiapan(){
+  if(!S.k) return kosong('Barang bukti', 'Belum ada kasus yang dibuka.',
+    `<button class="btn pri" data-act="pilih">${ic('folder',14)}Pilih direktori kasus</button>`);
+  const k = S.k, p = k.pindai;
+
+  const kotak = `<div class="list glass">
+    <div class="actrow"><span style="flex:1">Direktori kasus</span><span class="mono">keluaran ke ${esc(k.tulis)}</span></div>
+    <div class="row"><span class="mk" style="color:var(--accent)">${ic('folder',18)}</span>
+      <div class="path" style="font-size:13.5px">${esc(k.kasus)}</div>
+      <button class="btn sec sm" data-act="pilih">${ic('folder',14)}Ganti</button>
+      <button class="btn ${p?'sec':'pri'} sm" data-act="pindai">${ic('refresh',14)}${p?'Pindai ulang':'Pindai'}</button></div>
+  </div>`;
+
+  if(!p) return `<div class="col">
+    <div class="head"><h1>Barang bukti</h1><span class="sub">mulai dari pemindaian</span></div>
+    ${kotak}
+    <div class="list glass"><div class="empty" style="padding:34px 28px;line-height:1.7">
+      Pemindaian membaca isi setiap berkas, bukan namanya, lalu melaporkan citra media, arsip,
+      dan jejak Windows yang benar-benar ada. Prosedur disusun dari hasil itu.</div></div>
+  </div>`;
+
+  /* citra dan perannya */
+  const citra = p.citra.map(c => `<div class="row trow">
+      ${mk(c.terbaca?'selesai':'terputus',16)}
+      <div class="w210" title="${esc(c.relatif)}">${esc(c.nama)}</div>
+      <div class="path" style="font-size:12.5px">${esc(c.det)}</div>
+      <div class="segm">
+        ${['komputer','media'].map(x=>`<button class="seg ${c.peran===x?'on':''}" data-peran="${esc(c.media_id)}" data-nilai="${x}">${x==='komputer'?'Komputer':'Media'}</button>`).join('')}
+      </div></div>`).join('');
+
+  const arsip = p.arsip.map(a => `<div class="row">${mk('selesai',16)}
+      <div class="w210" title="${esc(a.relatif)}">${esc(a.nama)}</div>
+      <div class="path" style="font-size:12.5px">${esc(a.det)}</div></div>`).join('');
+
+  const jejak = Object.entries(p.artefak).map(([kunci,v]) => `<div class="row">
+      ${mk(v.status==='ada'?'selesai':v.status==='mungkin'?'belum':'terkunci',16)}
+      <div class="w150">${esc(NAMA_JEJAK[kunci]||kunci)}</div>
+      <div class="path" style="font-size:12.5px">${esc(v.det)}</div>
+      ${v.status==='mungkin'?`<span class="muted" style="color:var(--cut)">perlu ${esc(v.perlu||'perkakas')}</span>`:''}</div>`).join('');
+
+  const turunan = Object.entries(p.turunan||{}).map(([kunci,baris]) => `<div class="row">${mk('selesai',16)}
+      <div class="w150">${esc(NAMA_TURUNAN[kunci]||kunci)}</div>
+      <div class="path" style="font-size:12.5px">${esc(baris.map(b=>b.nama).join(', '))}</div></div>`).join('');
+
+  const peringatan = (p.peringatan||[]).map(x=>`<div class="row trow" style="align-items:flex-start">
+      <span class="mk" style="color:var(--cut);padding-top:2px">${ic('shield',16)}</span>
+      <div class="path" style="white-space:normal;line-height:1.55;font-size:12.5px">${esc(x)}</div></div>`).join('');
+
+  /* tujuan */
+  const pilihan = (S.tujuanPilihan.length?S.tujuanPilihan:TUJUAN_SEMENTARA).map(t => {
+    const on = k.tujuan===t.id;
+    return `<button class="goal ${on?'on':''}" data-tujuan="${esc(t.id)}" ${t.bisa?'':'disabled'}>
+      <span class="gh">${mk(t.bisa?(on?'selesai':'belum'):'terkunci',16)}<b>${esc(t.nama)}</b></span>
+      <span class="gq">${esc(t.tanya)}</span>
+      ${t.bisa?'':`<span class="gk">Bukti tidak memadai: ${esc((t.kurang||[]).join('; '))}</span>`}</button>`; }).join('');
+
+  /* perkakas yang diperlukan prosedur ini */
+  const r = rencana();
+  const perlu = r ? r.perkakas : Object.values(S.perkakas);
+  const alat = perlu.map(barisAlat).join('') +
+    (S.mesin && S.mesin.ada===false ? '' : '');
+  const kurangAlat = perlu.filter(a=>!a.ada).length;
+
+  /* pengaturan yang memengaruhi hasil */
+  const at = k.atur||{};
+  const media = p.citra.filter(c=>c.peran!=='komputer');
+  const atur = `<div class="list glass">
+    <div class="actrow"><span style="flex:1">Pengaturan yang memengaruhi hasil</span></div>
+    <div class="row trow"><div class="w210">Zona waktu jam media</div>
+      <div class="path" style="font-size:12.5px;white-space:normal;line-height:1.5">
+        FAT menyimpan jam dinding tanpa zona. Selisih jam terhadap UTC diisi pemeriksa.</div>
+      <input class="num-in" type="number" step="1" min="-14" max="14" value="${Number(at.zona_media||0)}" data-atur="zona_media"></div>
+    <div class="row trow"><div class="w210">Zona waktu jam komputer</div>
+      <div class="path" style="font-size:12.5px;white-space:normal;line-height:1.5">
+        Dipakai untuk membaca catatan pemasangan perangkat.</div>
+      <input class="num-in" type="number" step="1" min="-14" max="14" value="${Number(at.zona_komputer||0)}" data-atur="zona_komputer"></div>
+    ${media.map(c=>`<div class="row trow"><div class="w210">Nomor seri ${esc(c.media_id)}</div>
+      <div class="path" style="font-size:12.5px;white-space:normal;line-height:1.5">
+        Dari dokumentasi akuisisi. Tanpa ini, perangkat tidak dapat diikat ke citra.</div>
+      <input class="txt-in" type="text" placeholder="belum ditetapkan" value="${esc((at.serial||{})[c.media_id]||'')}" data-serial="${esc(c.media_id)}"></div>`).join('')}
+    <div class="row trow"><div class="w210">Folder mesin korelasi</div>
+      <div class="path" style="font-size:12.5px;white-space:normal;line-height:1.5">
+        ${S.mesin.ada?esc(S.mesin.folder):esc(S.mesin.pesan||'belum ditemukan')}</div>
+      <input class="txt-in" type="text" placeholder="jalur folder" value="${esc(at.mesin||'')}" data-atur="mesin"></div>
+  </div>`;
+
+  const izin = `<div class="list glass">
+    <div class="actrow"><span style="flex:1">Pernyataan akses</span></div>
+    <div class="row trow" style="align-items:flex-start">
+      <span class="mk" style="color:var(--accent);padding-top:2px">${ic('shield',18)}</span>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <div style="font-weight:600">Barang bukti dibuka baca saja</div>
+        <div class="muted" style="color:var(--ink2);white-space:normal;line-height:1.55">
+          Seluruh keluaran ditulis ke <b class="mono">${esc(k.keluaran)}</b>.
+          Tidak ada berkas sumber yang diubah, dipindah, atau dihapus.</div></div>
+      ${k.izin ? `<span class="muted" style="color:var(--ok)">${ic('chain',14)} Disetujui</span>`
+               : `<button class="btn pri sm" data-act="izin" ${k.tujuan?'':'disabled'}>Setujui dan susun prosedur</button>`}
+    </div></div>`;
+
+  let prosedur = '';
+  if(k.izin && r){
+    prosedur = `<div class="list glass">
+      <div class="actrow"><span style="flex:1">Rencana pemeriksaan</span><span>${r.langkah.length} langkah</span></div>
+      ${r.langkah.map(l=>`<div class="row trow"><span class="no">${String(l.nomor).padStart(2,'0')}</span>
+        <div class="w210">${esc(l.nama)}</div>
+        <div class="path" style="font-size:12.5px;white-space:normal;line-height:1.5">${esc(l.guna)}</div>
+        ${l.siap?'':`<span class="muted" style="color:var(--bad)">perlu ${esc(l.alat_kurang.map(x=>(S.perkakas[x]||{}).nama||x).join(', '))}</span>`}</div>`).join('')}
+      ${r.gugur.length?`<details class="det"><summary>${r.gugur.length} langkah gugur, bukti tidak memadai</summary>
+        <div class="detbody">${r.gugur.map(g=>`<div class="detrow">${esc(g.nama)} <span style="color:var(--ink3)">${esc(g.alasan)}</span></div>`).join('')}</div></details>`:''}
+    </div>
+    ${r.batas.length?`<div class="list glass">
+      <div class="actrow"><span style="flex:1">Batas kesimpulan</span><span>${r.batas.length} hal</span></div>
+      ${r.batas.map(b=>`<div class="row trow" style="align-items:flex-start">
+        <span class="mk" style="color:var(--cut);padding-top:2px">${ic('shield',16)}</span>
+        <div class="w210" style="font-weight:600">${esc(b.hal)}</div>
+        <div class="path" style="white-space:normal;line-height:1.55;font-size:12.5px">${esc(b.sebab)}</div></div>`).join('')}
+    </div>`:''}`;
+  }
+
+  const nBukti = p.citra.length + p.arsip.length
+    + Object.values(p.artefak).filter(a=>a.status==='ada').length;
+  return `<div class="col">
+    <div class="head"><h1>Barang bukti</h1><span class="sub">${nBukti} sumber teridentifikasi dari ${p.diperiksa} berkas</span></div>
+    ${kotak}
+    ${peringatan?`<div class="list glass"><div class="actrow"><span style="flex:1">Catatan pemindaian</span></div>${peringatan}</div>`:''}
+    ${citra?`<div class="list glass"><div class="actrow"><span style="flex:1">Citra media</span><span>peran ditetapkan pemeriksa</span></div>${citra}</div>`:''}
+    ${arsip?`<div class="list glass"><div class="actrow"><span style="flex:1">Arsip</span></div>${arsip}</div>`:''}
+    <div class="list glass"><div class="actrow"><span style="flex:1">Jejak Windows</span></div>${jejak}</div>
+    ${turunan?`<div class="list glass"><div class="actrow"><span style="flex:1">Berkas hasil olahan yang sudah ada</span></div>${turunan}</div>`:''}
+    <div class="list glass"><div class="actrow"><span style="flex:1">Tujuan pemeriksaan</span>${k.tujuan?'':'<span>pilih satu</span>'}</div>
+      <div class="goals">${pilihan}</div></div>
+    <div class="list glass"><div class="actrow"><span style="flex:1">Prasyarat perangkat lunak</span>${
+      kurangAlat?`<span style="color:var(--bad)">${kurangAlat} belum ada</span>`:'<span>lengkap</span>'}</div>${alat}</div>
+    ${atur}
+    ${izin}
+    ${prosedur}
+    <div class="foot"><button class="btn pri" data-go="jalankan" ${k.izin&&k.tujuan?'':'disabled'}>Lanjut ke pemeriksaan ${ic('chev')}</button></div>
+  </div>`;
+}
+
+/* =============================================================== pemeriksaan */
+function barisLangkah(l){
+  const pct = l.maju==null ? null : Math.round(l.maju*100);
+  const kanan = [];
+  if(l.status==='jalan') kanan.push(pct==null?`<div class="bar indet"><i></i></div>`:`<div class="bar"><i style="width:${pct}%"></i></div>`);
+  if(l.ringkas) kanan.push(`<span class="muted" style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.ringkas)}</span>`);
+  kanan.push(`<span class="muted dur">${esc(l.status==='jalan'?(pct==null?'':pct+'%'):(l.durasi||''))}</span>`);
+  return `<div class="row click ${S.sel===l.id?'sel':''}" data-sel="${esc(l.id)}" tabindex="0">
+    <span class="mk">${mk(l.status)}</span><span class="no">${String(l.nomor).padStart(2,'0')}</span>
+    <span class="name ${['terkunci','belum'].includes(l.status)?'dim':''}">${esc(l.nama)}</span>
+    ${kanan.join('')}<span class="chev">${ic('chev')}</span></div>`;
+}
+
+function laci(){
+  const l = langkah().find(x=>x.id===S.sel); if(!l) return '';
+  let aksi;
+  if(!l.siap) aksi = `<div class="need">${mk('terkunci',16)} Perlu ${esc(l.alat_kurang.map(x=>(S.perkakas[x]||{}).nama||x).join(', '))}</div>`;
+  else if(l.status==='terkunci') aksi = `<div class="need">${mk('terkunci',16)} Menunggu ${(l.menunggu||[]).map(b=>`<span class="chip on">${esc((langkah().find(y=>y.id===b)||{}).nama||b)}</span>`).join('')}</div>`;
+  else if(l.status==='jalan') aksi = `<button class="btn pri block" disabled>${ic('play')}Berjalan…</button>`;
+  else aksi = `<button class="btn pri block" data-run="${esc(l.id)}">${ic(l.status==='belum'?'play':'refresh')}${l.status==='belum'?'Jalankan':'Jalankan ulang'}</button>`;
+  return `<aside class="drawer glass">
+    <div class="dh">${mk(l.status,22)}<span class="no" style="font-size:13px">${String(l.nomor).padStart(2,'0')}</span><h2>${esc(l.nama)}</h2>
+      <button class="ibtn" data-close title="Tutup">${ic('close',17)}</button></div>
+    <div class="box"><div class="kv"><span class="t" style="color:var(--ink2)">Guna</span>
+      <span style="font-size:12.5px;line-height:1.5">${esc(l.guna)}</span></div>
+      ${l.ringkas?`<div class="kv"><span class="t" style="color:var(--ink2)">Hasil</span>
+        <span style="font-size:12.5px;line-height:1.5">${esc(l.ringkas)}</span></div>`:''}</div>
+    <div class="sect"><div class="st">${ic('term')}Catatan jalan<span class="sp"></span>
+      <button class="chev" data-copy title="Salin">${ic('copy',15)}</button></div>
+      <pre class="log" id="log">${esc(S.log||'Belum ada catatan.')}</pre></div>
+    <div class="sp"></div>${aksi}
+  </aside>`;
+}
+
+function pJalankan(){
+  if(!S.k) return kosong('Pemeriksaan', 'Belum ada kasus yang dibuka.');
+  if(!S.k.izin || !rencana()) return kosong('Pemeriksaan',
+    'Prosedur belum tersusun.<br>Pindai direktori kasus, tetapkan tujuan, lalu berikan pernyataan akses.',
+    `<button class="btn pri" data-go="persiapan">${ic('chev')}Buka barang bukti</button>`);
+  const r = rencana(), jalan = !!S.k.sedang || S.bekerja;
+  return `<div class="split">
+    <div class="col">
+      <div class="head"><h1>Pemeriksaan</h1><span class="sub">${r.selesai}/${r.langkah.length}</span><div class="sp"></div>
+        <button class="btn pri" data-act="jalankan" ${jalan?'disabled':''} title="Berhenti pada langkah pertama yang gagal">${ic('playall')}Jalankan prosedur</button></div>
+      ${r.gugur.length?`<div class="muted" style="padding:0 2px 2px;color:var(--ink3)">${r.gugur.length} langkah lain tidak berlaku untuk bukti ini</div>`:''}
+      <div class="list glass chain">${r.langkah.map(barisLangkah).join('')}</div>
+    </div>${laci()}</div>`;
+}
+
+/* ==================================================================== hasil */
+function pHasil(){
+  if(!S.k) return kosong('Temuan', 'Belum ada kasus yang dibuka.');
+  const t = S.temuan, kr = S.kronologi;
+  if(!t || !t.ada) return kosong('Temuan',
+    'Belum ada kesimpulan. Jalankan prosedur sampai langkah penyimpulan selesai.',
+    `<button class="btn pri" data-go="jalankan">${ic('play')}Buka pemeriksaan</button>`);
+
+  const krono = (kr && kr.ada) ? `<div class="list glass">
+    <div class="actrow"><span style="flex:1">Kronologi kejadian</span>
+      <span>${kr.tersusun} dari ${kr.jumlah} kejadian tersusun</span></div>
+    <div class="tl">${kr.kejadian.map(e=>`<div class="tlrow ${e.ada?'':'off'}">
+      <span class="tm">${esc(e.jam)}</span><span class="tlrail"><i class="dot"></i></span>
+      <span class="tx"><b>${esc(e.judul)}</b><span>${esc(e.uraian)}</span>
+        ${e.sumber?`<span class="tlsrc">${esc(e.sumber)}</span>`:''}</span></div>`).join('')}</div>
+    <div class="actrow" style="padding:0 20px 14px;color:var(--ink3)">${esc(kr.catatan)}${kr.tanggal?' Tanggal: '+esc(kr.tanggal)+'.':''}</div>
+  </div>` : '';
+
+  const saring = S.saring;
+  const tampil = saring ? t.baris.filter(b=>b.arah===saring) : t.baris;
+  const chip = (kunci,l) => `<button class="chip ${saring===kunci?'on':''}" data-saring="${kunci||''}">
+      ${kunci?mk(t.arah[kunci].m,14):''}${esc(l)} <b>${kunci?(t.hitung[kunci]||0):t.jumlah}</b></button>`;
+  const warna = {ok:'var(--ok)', netral:'var(--ink3)', ingat:'var(--run)'};
+  const baris = tampil.map(b => `<div class="row trow" style="align-items:flex-start">
+      ${mk(t.arah[b.arah].m,17)}
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+        <div class="mono" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(b.berkas)}">${esc(b.berkas)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${b.bukti.map(x=>`<span class="ev">${esc(x)}</span>`).join('')}</div>
+      </div>
+      <div style="width:210px;flex:none;text-align:right">
+        <div style="color:${warna[t.arah[b.arah].w]};font-weight:600;font-size:13px">${esc(t.arah[b.arah].t)}</div>
+        <div class="muted" style="margin-top:3px">${esc(b.selang)}</div></div>
+    </div>`).join('');
+
+  const perangkat = (t.perangkat||[]).map(p=>`<div class="row trow">
+      <div class="w150">${esc(p.image_id||'')}</div>
+      <div class="path" style="font-size:12.5px">${esc(p.image||'')}</div>
+      <span class="muted mono">${esc(p.serial_from_acquisition||'nomor seri belum ditetapkan')}</span></div>`).join('');
+
+  return `<div class="col">
+    <div class="head"><h1>Temuan</h1><span class="sub">${esc((rencana()||{}).tanya||'')}</span></div>
+    ${krono}
+    <div class="list glass">
+      <div class="actrow" style="gap:8px;flex-wrap:wrap;padding:12px 20px">
+        ${chip(null,'Semua')}${Object.entries(t.arah).map(([kunci,v])=>chip(kunci,v.t)).join('')}</div>
+      ${baris || '<div class="empty">Tidak ada berkas pada kategori ini.</div>'}
+    </div>
+    ${perangkat?`<div class="list glass"><div class="actrow"><span style="flex:1">Pemetaan perangkat</span></div>${perangkat}</div>`:''}
+    <div class="list glass"><div class="actrow"><span style="flex:1">Catatan metode</span></div>
+      <div class="row trow" style="align-items:flex-start"><span class="mk" style="color:var(--ink3);padding-top:2px">${ic('shield',16)}</span>
+        <div class="path" style="white-space:normal;line-height:1.6;font-size:12.5px">${esc(t.catatan)}</div></div></div>
+  </div>`;
+}
+
+/* ================================================================== laporan */
+function pLaporan(){
+  if(!S.k) return kosong('Laporan', 'Belum ada kasus yang dibuka.');
+  const L = S.laporan;
+  if(!L) return kosong('Laporan', 'Laporan terbit setelah prosedur dijalankan.',
+    `<button class="btn pri" data-go="jalankan">${ic('play')}Buka pemeriksaan</button>`);
+  const blok = (judul, isi, ekstra='') => isi ? `<div class="list glass">
+    <div class="actrow"><span style="flex:1">${esc(judul)}</span>${ekstra}</div>${isi}</div>` : '';
+  const br = (k,v) => `<div class="row trow"><div class="w210" style="color:var(--ink2)">${esc(k)}</div>
+    <div class="path" style="white-space:normal;line-height:1.5;font-size:13px">${v}</div></div>`;
+  const t = L.temuan||{}, kr = L.kronologi||{};
+  return `<div class="col">
+    <div class="head"><h1>Laporan</h1><span class="sub">${esc(L.kasus)}</span><div class="sp"></div>
+      <a class="btn sec" href="/api/laporan.pdf" download>${ic('download')}Unduh PDF</a></div>
+
+    ${blok('Tujuan dan ruang lingkup',
+      br('Tujuan pemeriksaan', esc(L.tujuan)) + br('Pertanyaan', esc(L.tanya)) +
+      br('Direktori kasus', `<span class="mono">${esc(L.direktori)}</span>`) +
+      br('Keluaran', `<span class="mono">${esc(L.keluaran)}</span>`))}
+
+    ${blok('Barang bukti yang diperiksa',
+      L.bukti.map(b=>br(b.nama, esc(`${b.peran}, ${b.ket}`) + (b.sha256?`<div class="mono" style="font-size:11.5px;color:var(--ink3);margin-top:4px">SHA-256 ${esc(b.sha256)}</div>`:''))).join('') +
+      br('Jejak Windows', esc(L.jejak_ada.join(', ') || 'tidak ada')) +
+      (L.jejak_tidak.length?br('Tidak ditemukan', esc(L.jejak_tidak.join(', '))):''))}
+
+    ${blok('Prosedur yang dijalankan',
+      L.prosedur.map(l=>`<div class="row"><span class="no">${String(l.nomor).padStart(2,'0')}</span>
+        <span class="name">${esc(l.nama)}</span><div class="sp"></div>
+        <span class="muted" style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.ringkas||l.status)}</span>
+        <span class="muted dur">${esc(l.durasi||'')}</span></div>`).join(''),
+      `<span>${L.prosedur.length} langkah</span>`)}
+
+    ${kr.ada?blok('Kronologi kejadian',
+      kr.kejadian.map(e=>`<div class="row trow ${e.ada?'':'dim'}"><div class="w150 mono">${esc(e.jam||'—')}</div>
+        <div class="w210">${esc(e.judul)}</div>
+        <div class="path" style="white-space:normal;line-height:1.5;font-size:12.5px">${esc(e.uraian)}</div></div>`).join(''),
+      `<span>${esc(kr.tanggal||'')}</span>`):''}
+
+    ${t.ada?blok('Kesimpulan',
+      Object.entries(t.arah).map(([kunci,v])=>`<div class="row">${mk(v.m,16)}
+        <span class="name">${esc(v.t)}</span><div class="sp"></div>
+        <b class="mono" style="font-size:15px">${t.hitung[kunci]||0}</b></div>`).join(''),
+      `<span>${t.jumlah} berkas</span>`):''}
+
+    ${L.batas.length?blok('Batas kesimpulan',
+      L.batas.map(b=>br(b.hal, esc(b.sebab))).join(''), `<span>${L.batas.length} hal</span>`):''}
+
+    ${blok('Integritas',
+      br('Rantai jejak', esc(`${L.integritas.jejak.entri} entri SHA-256, ` +
+        (L.integritas.jejak.utuh?'berurut dan utuh':'putus di entri '+L.integritas.jejak.rusak_di))) +
+      br('Barang bukti', 'Dibuka baca saja, seluruh keluaran ditulis ke direktori keluaran') +
+      L.integritas.perkakas.map(p=>br(p.nama, esc(p.jalur||'tidak terpasang'))).join('') +
+      (L.integritas.mesin?br('Mesin korelasi', `<span class="mono">${esc(L.integritas.mesin.folder)}</span>`):''))}
+  </div>`;
+}
+
+/* ============================================================ pemilih folder */
+async function bukaTelusur(awal){
+  S.telusur = await api.get('/api/telusur?path=' + encodeURIComponent(awal||''));
+  gambarTelusur();
+}
+function gambarTelusur(){
+  const t = S.telusur || {folder:[]};
+  $('#modal').innerHTML = `<div class="scrim">
+    <div class="modal glass lebar" role="dialog" aria-modal="true">
+      <div class="mh"><h2>Pilih direktori kasus</h2>
+        <button class="ibtn" data-close title="Tutup">${ic('close',17)}</button></div>
+      <label class="field">Jalur
+        <input type="text" id="tl_path" class="mono" value="${esc(t.path||'')}" placeholder="D:\\Kasus\\..." spellcheck="false"></label>
+      <div class="list glass" style="max-height:300px;overflow:auto">
+        ${t.induk?`<div class="row click" data-tl="${esc(t.induk)}">${ic('folder',16)}<span class="name">.. satu tingkat ke atas</span></div>`:''}
+        ${(t.folder||[]).map(f=>`<div class="row click" data-tl="${esc(f.path)}">${ic('folder',16)}
+          <span class="name">${esc(f.nama)}</span><span class="chev">${ic('chev')}</span></div>`).join('')
+          || '<div class="empty">Tidak ada subfolder.</div>'}
+      </div>
+      <label class="field">Nama folder keluaran
+        <input type="text" id="tl_out" class="mono" value="${esc((S.k&&S.k.tulis)||'_rm_out')}" spellcheck="false"></label>
+      <div class="mf"><button class="btn sec" data-close>Batal</button>
+        <button class="btn pri" data-act="pakai">Pakai folder ini</button></div>
+    </div></div>`;
+  const inp = $('#tl_path');
+  inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); bukaTelusur(inp.value.trim()); } });
+}
+
+/* =================================================================== aksi */
+const NAMA_JEJAK = {usn:'USN journal', lnk:'LNK', jumplist:'Jumplist', shellbag:'Shellbag',
+                    setupapi:'setupapi', registry:'Registry USB'};
+const NAMA_TURUNAN = {inventaris:'Inventaris hasil ekspor', record_bukti:'Record bukti ternormalisasi',
+                      korelasi:'Hasil korelasi terdahulu', body_fls:'Metadata waktu berkas',
+                      hasil_mesin:'Keluaran mesin', inventaris_perangkat:'Inventaris perangkat',
+                      hive:'Hive registry', dissect_lain:'Keluaran Dissect lain'};
+const TUJUAN_SEMENTARA = [];
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-go],[data-act],[data-buka],[data-tujuan],[data-peran],[data-sel],[data-run],[data-saring],[data-tl],[data-close],[data-copy]');
+  if(!t) return;
+  const d = t.dataset;
+
+  if('close' in d){ $('#modal').innerHTML=''; S.sel = ('sel' in d)?S.sel:S.sel; if(t.closest('.drawer')) S.sel=null; render(); return; }
+  if('copy' in d){ navigator.clipboard?.writeText(S.log||''); toast('Catatan jalan disalin'); return; }
+  if(d.tl){ await bukaTelusur(d.tl); return; }
+  if(d.go){ go(d.go); return; }
+  if(d.buka){ await api.post('/api/kasus', {folder:d.buka}); S.sel=null; S.temuan=S.kronologi=S.laporan=null;
+              kunciAuto=false; go('persiapan'); return; }
+  if(d.saring !== undefined){ S.saring = d.saring || null; render(); return; }
+  if(d.sel){ S.sel = d.sel; S.log=''; render(); await muat(); return; }
+
+  if(d.act==='pilih'){ await bukaTelusur((S.k&&S.k.kasus) || ''); return; }
+  if(d.act==='pakai'){
+    const folder = $('#tl_path').value.trim(), tulis = $('#tl_out').value.trim() || '_rm_out';
+    if(!folder){ toast('Jalur folder belum diisi'); return; }
+    $('#modal').innerHTML='';
+    await api.post('/api/kasus', {folder, tulis});
+    S.sel=null; S.temuan=S.kronologi=S.laporan=null; kunciAuto=false;
+    go('persiapan'); toast('Direktori kasus dibuka'); return;
+  }
+  if(d.act==='pindai'){
+    toast('Memindai direktori kasus…');
+    const r = await api.post('/api/pindai');
+    S.tujuanPilihan = r.tujuan || [];
+    await muat();
+    const p = r.pindai, n = p.citra.length + p.arsip.length
+      + Object.values(p.artefak).filter(a=>a.status==='ada').length;
+    toast(`${n} sumber bukti dikenali dari ${p.diperiksa} berkas`); return;
+  }
+  if(d.tujuan){ await api.post('/api/tujuan', {tujuan:d.tujuan}); await muat(); return; }
+  if(d.peran){ await api.post('/api/atur', {peran:{[d.peran]: d.nilai}}); await muat(); return; }
+  if(d.act==='izin'){ await api.post('/api/izin'); kunciAuto=false; await muat();
+                      toast('Prosedur disusun dari hasil pindai'); return; }
+  if(d.run){ await api.post('/api/langkah/'+d.run); S.sel=d.run; await muat(); return; }
+  if(d.act==='jalankan'){ kunciAuto=false; await api.post('/api/jalankan'); await muat();
+                          toast('Prosedur dijalankan'); return; }
+});
+
+document.addEventListener('change', async e => {
+  const el = e.target;
+  if(el.dataset.atur){
+    const nilai = el.type==='number' ? Number(el.value||0) : el.value.trim();
+    await api.post('/api/atur', {[el.dataset.atur]: nilai}); await muat(); toast('Pengaturan disimpan'); return;
+  }
+  if(el.dataset.serial){
+    await api.post('/api/atur', {serial:{[el.dataset.serial]: el.value.trim()}}); await muat();
+    toast('Nomor seri disimpan'); return;
+  }
+});
+
+/* ==================================================================== mulai */
+(async () => {
+  try {
+    await muat();
+    if(S.k && S.k.pindai){ const r = await api.post('/api/pindai'); S.tujuanPilihan = r.tujuan || []; await muat(); }
+  } catch(e){ /* pesan sudah ditampilkan */ }
+})();
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Hanya satu paket yang wajib untuk menjalankan antarmuka.
+Flask>=3.0
+
+# Opsional, dipasang hanya bila langkah "Urai jejak Windows" diperlukan:
+#   pip install dissect.target
+# Sleuth Kit (mmls, fls, tsk_recover) dan 7-Zip dipasang sebagai program,
+# bukan paket Python. Alat ini memeriksa keberadaannya sendiri dan
+# memberi tahu langkah mana yang belum bisa dijalankan.

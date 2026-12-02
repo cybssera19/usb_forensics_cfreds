@@ -18,8 +18,9 @@ data_ulang*/
 logs/
 *.log
 *.bak
-# masukan Percobaan 2 yang memang harus ikut
-!percobaan2/input_dissect/setupapi.dev.log
+# contoh artefak memang harus ikut
+!2_artefak_web/dissect/setupapi.dev.log
+!1_kode/percobaan2_input/setupapi.dev.log
 
 # Lingkungan Python
 __pycache__/
@@ -28,10 +29,8 @@ __pycache__/
 venv*/
 .env
 
-# Konfigurasi lokal prototipe web
-tools/web_prototype/config.json
-tools/web_prototype/out/
-tools/web_prototype/state/
+# Keluaran alat web (ditulis di direktori kasus)
+_rm_out/
 
 # Editor / OS
 .vscode/

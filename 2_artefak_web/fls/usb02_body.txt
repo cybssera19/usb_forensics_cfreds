@@ -1,0 +1,51 @@
+0|USB02/IAMAN $_@   (Volume Label Entry)|3|r/rrwxrwxrwx|0|0|0|0|1427216556|0|0
+0|USB02/$MBR|33423363|v/v---------|0|0|512|0|0|0|0
+0|USB02/$FAT1|33423364|v/v---------|0|0|1044992|0|0|0|0
+0|USB02/$FAT2|33423365|v/v---------|0|0|1044992|0|0|0|0
+0|USB02/$OrphanFiles|33423366|V/V---------|0|0|0|0|0|0|0
+0|USB02/$OrphanFiles/design (deleted)|133|-/drwxrwxrwx|0|0|4096|1427155200|1427191034|0|1427191166
+0|USB02/$OrphanFiles/design/winter_storm.amr (deleted)|263|r/rrwxrwxrwx|0|0|14547968|1427155200|1422031630|0|1427191167
+0|USB02/$OrphanFiles/design/winter_whether_advisory.zip (deleted)|267|r/rrwxrwxrwx|0|0|16381123|1427155200|1418731826|0|1427191177
+0|USB02/$OrphanFiles/PRICIN~1 (deleted)|136|-/drwxrwxrwx|0|0|4096|1427155200|1427191052|0|1427191179
+0|USB02/$OrphanFiles/PRICIN~1/my_favorite_cars.db (deleted)|967047|r/rrwxrwxrwx|0|0|1260544|1427155200|1421421024|0|1427191179
+0|USB02/$OrphanFiles/PRICIN~1/my_favorite_movies.7z (deleted)|967050|r/rrwxrwxrwx|0|0|100078|1427155200|1420736904|0|1427191179
+0|USB02/$OrphanFiles/PRICIN~1/new_years_day.jpg (deleted)|967053|r/rrwxrwxrwx|0|0|10237535|1427155200|1417445426|0|1427191179
+0|USB02/$OrphanFiles/PRICIN~1/super_bowl.avi (deleted)|967056|r/rrwxrwxrwx|0|0|10289152|1427155200|1417526938|0|1427191180
+0|USB02/$OrphanFiles/progress (deleted)|137|-/drwxrwxrwx|0|0|4096|1427155200|1427190894|0|1427191183
+0|USB02/$OrphanFiles/progress/my_friends.svg (deleted)|1651335|r/rrwxrwxrwx|0|0|58368|1427155200|1421752424|0|1427191183
+0|USB02/$OrphanFiles/progress/my_smartphone.png (deleted)|1651338|r/rrwxrwxrwx|0|0|4440235|1427155200|1420459042|0|1427191183
+0|USB02/$OrphanFiles/progress/new_year_calendar.one (deleted)|1651341|r/rrwxrwxrwx|0|0|27414|1427155200|1421072622|0|1427191184
+0|USB02/$OrphanFiles/proposal (deleted)|138|-/drwxrwxrwx|0|0|4096|1427155200|1427190918|0|1427191184
+0|USB02/$OrphanFiles/proposal/a_gift_from_you.gif (deleted)|1793159|r/rrwxrwxrwx|0|0|35226880|1427155200|1418925058|0|1427191184
+0|USB02/$OrphanFiles/proposal/landscape.png (deleted)|1793161|r/rrwxrwxrwx|0|0|6484502|1427155200|1419004426|0|1427191206
+0|USB02/$OrphanFiles/TECHNI~1 (deleted)|141|-/drwxrwxrwx|0|0|4096|1427155200|1427190982|0|1427191212
+0|USB02/$OrphanFiles/TECHNI~1/diary_#1d.txt (deleted)|3096966|r/rrwxrwxrwx|0|0|121441|1427155200|1420477268|0|1427191212
+0|USB02/$OrphanFiles/TECHNI~1/diary_#1p.txt (deleted)|3096968|r/rrwxrwxrwx|0|0|458267|1427155200|1420470908|0|1427191212
+0|USB02/$OrphanFiles/TECHNI~1/diary_#2d.txt (deleted)|3096970|r/rrwxrwxrwx|0|0|658922|1427155200|1421083540|0|1427191213
+0|USB02/$OrphanFiles/TECHNI~1/diary_#2p.txt (deleted)|3096972|r/rrwxrwxrwx|0|0|1154560|1427155200|1421076026|0|1427191214
+0|USB02/$OrphanFiles/TECHNI~1/diary_#3d.txt (deleted)|3096974|r/rrwxrwxrwx|0|0|2360832|1427155200|1421769900|0|1427191215
+0|USB02/$OrphanFiles/TECHNI~1/diary_#3p.txt (deleted)|3096976|r/rrwxrwxrwx|0|0|325120|1427155200|1421763486|0|1427191218
+0|USB02/$OrphanFiles/desktop.ini (deleted)|3256069|-/rr-xr-xr-x|0|0|129|1427155200|1427212308|0|1427212307
+0|USB02/$OrphanFiles/amalfi.bmp (deleted)|5760645|-/rrwxrwxrwx|0|0|921654|1427068800|1367939982|0|1427129717
+0|USB02/$OrphanFiles/BAMBOO~1.GIF (deleted)|5760648|-/rrwxrwxrwx|0|0|6717692|1427068800|1358864052|0|1427129717
+0|USB02/$OrphanFiles/barn.gif (deleted)|5760649|-/rrwxrwxrwx|0|0|3352929|1427068800|1358864258|0|1427129719
+0|USB02/$OrphanFiles/blini.gif (deleted)|5760650|-/rrwxrwxrwx|0|0|2125114|1427068800|1367939392|0|1427129720
+0|USB02/$OrphanFiles/boudicca.bmp (deleted)|5760651|-/rrwxrwxrwx|0|0|8798374|1427068800|1367938124|0|1427129720
+0|USB02/$OrphanFiles/cactus.png (deleted)|5760652|-/rrwxrwxrwx|0|0|6164389|1427068800|1358864360|0|1427129722
+0|USB02/$OrphanFiles/cave.png (deleted)|5760653|-/rrwxrwxrwx|0|0|8182655|1427068800|1358864438|0|1427129724
+0|USB02/$OrphanFiles/CUTTY-~1.JPG (deleted)|5760656|-/rrwxrwxrwx|0|0|1625241|1427068800|1097731276|0|1427129726
+0|USB02/$OrphanFiles/eggs.gif (deleted)|5760657|-/rrwxrwxrwx|0|0|2284125|1427068800|1358864496|0|1427129727
+0|USB02/$OrphanFiles/FORSYT~1.PNG (deleted)|5760659|-/rrwxrwxrwx|0|0|8107995|1427068800|1358864568|0|1427129727
+0|USB02/$OrphanFiles/injera.gif (deleted)|5760660|-/rrwxrwxrwx|0|0|34480|1427068800|1367939420|0|1427129730
+0|USB02/$OrphanFiles/JACK-O~1.TIF (deleted)|5760663|-/rrwxrwxrwx|0|0|7545856|1427068800|1367941076|0|1427129730
+0|USB02/$OrphanFiles/jump.jpg (deleted)|5760664|-/rrwxrwxrwx|0|0|2015880|1427068800|1363543284|0|1427129732
+0|USB02/$OrphanFiles/leaf.jpg (deleted)|5760665|-/rrwxrwxrwx|0|0|798064|1427068800|1264347860|0|1427129732
+0|USB02/$OrphanFiles/oak-snow.jpg (deleted)|5760666|-/rrwxrwxrwx|0|0|1370140|1427068800|1264347900|0|1427129732
+0|USB02/$OrphanFiles/orchid.png (deleted)|5760667|-/rrwxrwxrwx|0|0|8455527|1427068800|1358865024|0|1427129733
+0|USB02/$OrphanFiles/PIAZZA~1.JPG (deleted)|5760670|-/rrwxrwxrwx|0|0|1267394|1427068800|1113126546|0|1427129735
+0|USB02/$OrphanFiles/pisa.JPG (deleted)|5760671|-/rrwxrwxrwx|0|0|847709|1427068800|1113126544|0|1427129735
+0|USB02/$OrphanFiles/SPQR.JPG (deleted)|5760672|-/rrwxrwxrwx|0|0|897275|1427068800|1097731284|0|1427129736
+0|USB02/$OrphanFiles/STONEH~1.JPG (deleted)|5760675|-/rrwxrwxrwx|0|0|1236401|1427068800|1097731280|0|1427129736
+0|USB02/$OrphanFiles/tapas.gif (deleted)|5760676|-/rrwxrwxrwx|0|0|2242264|1427068800|1367939470|0|1427129736
+0|USB02/$OrphanFiles/tomatoes.gif (deleted)|5760677|-/rrwxrwxrwx|0|0|2240548|1427068800|1367939450|0|1427129737
+0|USB02/$OrphanFiles/wat.gif (deleted)|5760678|-/rrwxrwxrwx|0|0|32186|1427068800|1367939548|0|1427129737

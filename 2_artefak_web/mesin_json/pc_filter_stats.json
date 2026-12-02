@@ -1,0 +1,7 @@
+{
+  "pc_files_total": 80778,
+  "distinct_usb_sizes": 41,
+  "pc_files_hashed_same_size": 51,
+  "filter_rule": "PC file di-hash hanya jika ukurannya sama dengan salah satu file USB02",
+  "seconds": 4.7
+}

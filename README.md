@@ -12,18 +12,54 @@ Kode dan catatan reproduksi untuk dua percobaan pada dataset **NIST CFReDS Data 
 
 ## Struktur
 
+Repositori ini punya **dua bagian**:
+
 | Folder | Isi |
 |---|---|
-| `src/` | Kode Percobaan 1. Berkas bertanda **(dosen)** adalah kode dosen dan **tidak diubah** |
-| `percobaan2/` | Kode, masukan Dissect, kunci jawaban, dan hasil Percobaan 2 |
-| `rerun/` | Runbook PowerShell 00 sampai 11 + `verify.ps1` untuk mengulang percobaan |
-| `docs/` | `COMMANDS_formal.md` (catatan command dan sumbernya), `PANDUAN_JALANKAN.txt`, README dosen |
-| `results/percobaan1/` | Hasil acuan Percobaan 1 (sumber angka di paper) |
-| `labels/` | Label dari kunci jawaban NIST untuk evaluasi |
-| `tools/web_prototype/` | Prototipe R&D antarmuka web lokal (belum final) |
+| `1_kode/` | **Bagian 1: kode.** Kode penelitian dan alat web |
+| `2_artefak_web/` | **Bagian 2: artefak contoh** dari kasus NIST. Tunjuk folder ini di alat web untuk langsung mencoba, tanpa mengunduh image 20 GB |
+
+Isi `1_kode/`:
+
+| Folder | Isi |
+|---|---|
+| `src/` | **Semua kode Python penelitian dalam satu folder** (Percobaan 1 dan 2). Berkas bertanda **(dosen)** adalah kode dosen dan **tidak diubah** |
+| `web/` | **RM Forensik**, alat web lokal (Flask). Otomatis memakai `1_kode/src/` sebagai mesin korelasi. Cara pakai: `1_kode/web/BACA_DULU.md` |
+| `percobaan2_input/` | Masukan Dissect Percobaan 2 (format asli yang dibaca `analyze_cfreds.py`) |
+| `rerun/` | Runbook PowerShell 00 sampai 11 + `verify.ps1` untuk mengulang percobaan dari image NIST |
+| `results/percobaan1/`, `results/percobaan2/` | Hasil acuan (sumber angka di paper) |
+| `docs/` | `COMMANDS_formal.md`, `PANDUAN_JALANKAN.txt`, README dosen |
 | `requirements-dissect.txt` | Paket venv Dissect (Python 3.11) |
 
-Berkas `src/`:
+Isi `2_artefak_web/`:
+
+| Subfolder | Isi |
+|---|---|
+| `dissect/` | Keluaran Dissect image PC (`target-query -j`): `usb.jsonl` (registry USB), `lnk.jsonl`, `jumplist.jsonl`, `usn_0935_1015.jsonl` (USN Journal 24 Mar 09:35–10:15), `shellbags.jsonl`, `evtx.jsonl`, `setupapi.dev.log` |
+| `fls/` | Body file `fls` flashdisk RM#2 (`usb02_body.txt`) |
+| `mesin_json/` | Record hasil normalisasi mesin korelasi (`usb02_complete.json`, `events.json`, `device_map.json`, ...) |
+| `labels/` | Label dari kunci jawaban NIST (`case_labels.json`, `rm2_labels.json`) |
+| `ground_truth/` | `truth_cfreds.json` (kunci jawaban per operasi, Percobaan 2) |
+
+Mencoba alat web:
+
+```
+cd 1_kode/web
+jalankan.bat            (atau: python -m pip install Flask && python app.py)
+```
+
+Buka <http://127.0.0.1:5057>, lalu pada halaman **Barang bukti** pilih folder `2_artefak_web/` sebagai direktori kasus.
+
+Mencoba Percobaan 2 dari baris perintah:
+
+```
+python 1_kode/src/analyze_cfreds.py --dir 1_kode/percobaan2_input --truth 2_artefak_web/ground_truth/truth_cfreds.json
+```
+
+> Catatan: skrip di `1_kode/rerun/` masih memakai jalur tetap `D:\RM\...` dan `D:\RM_rerun\...` (lihat `_common.ps1`).
+> Sesuaikan konstanta di `_common.ps1` bila foldernya berbeda.
+
+Berkas `1_kode/src/`:
 
 | Berkas | Peran |
 |---|---|
@@ -38,10 +74,12 @@ Berkas `src/`:
 | `tahap_c_label_kasus.py` | Tahap C: label kasus dan pemetaan perangkat |
 | `tahap_d_korelasi.py` | Tahap D: korelasi arah, waktu, dan perangkat |
 | `tahap_e_eksperimen.py` | Tahap E: baseline, ablation, dan evaluasi |
+| `analyze_cfreds.py` | Percobaan 2: klasifikasi operasi dari artefak PC saja |
+| `masking_path_b.py` | Percobaan 2: eksperimen penghilangan bukti (30 dan 1000 seed) |
 
 ## Kebutuhan
 
-- Python 3.13 untuk semua skrip `src/` (hanya pustaka standar). Dissect membutuhkan **Python 3.11**
+- Python 3.13 untuk semua skrip `1_kode/src/` (hanya pustaka standar). Dissect membutuhkan **Python 3.11**
   (`pip install -r requirements-dissect.txt`). Python 3.14 gagal mengimpor `dissect.target`.
 - The Sleuth Kit 4.14 atau 4.15 (`mmls`, `tsk_recover`, `fls`), 7-Zip atau WinRAR, Windows PowerShell 5.1.
 
@@ -90,10 +128,10 @@ Catatan:
 - `make_rm2_labels.py` tidak memiliki argparse; ubah baris `DATA = Path(r"...")` ke folder data Anda sebelum dijalankan.
 - `--out` Dissect harus folder yang **belum ada**; `--out-dir` tahap E harus **belum ada atau kosong**.
 - Langkah 3 memakai `cmd /c` agar byte keluaran tidak diubah PowerShell. Pakai jalur **tanpa spasi** untuk langkah ini
-  (cara yang sama dipakai pada run acuan, `rerun/08_fls_timeline.ps1`).
+  (cara yang sama dipakai pada run acuan, `1_kode/rerun/08_fls_timeline.ps1`).
 - Peringatan Dissect pada `stderr` (parse USBSTOR, LNK) juga muncul pada run acuan dan tidak menghentikan proses.
 - `tsk_recover` pada image PC melaporkan 80.927 file; 4 file cache Internet Explorer gagal ditulis karena path lebih dari
-  260 karakter. Ini batasan yang dicatat pada `docs/COMMANDS_formal.md`.
+  260 karakter. Ini batasan yang dicatat pada `1_kode/docs/COMMANDS_formal.md`.
 
 ### Nilai yang diharapkan
 
@@ -107,12 +145,12 @@ Catatan:
 | D | 17 file `pc_to_usb` |
 | E | Baseline: nama file dan hash precision 0.0; gabungan artefak precision 1.0 dan recall 1.0 |
 
-Hasil acuan ada di `results/percobaan1/` (`experiments_summary.json`, `baselines.json`).
+Hasil acuan ada di `1_kode/results/percobaan1/` (`experiments_summary.json`, `baselines.json`).
 
 ## Menjalankan Percobaan 2
 
-Lihat `percobaan2/` dan `rerun/11_percobaan2.ps1`. Masukan Dissect Percobaan 2 dibuat pada Python 3.12 di akun lab
-lain; perintah persisnya tidak terekam, sehingga bagian itu hanya dapat direkonstruksi (lihat `docs/COMMANDS_formal.md`
+Kode ada di `1_kode/src/analyze_cfreds.py` dan `1_kode/src/masking_path_b.py`, masukan di `1_kode/percobaan2_input/`, hasil di `1_kode/results/percobaan2/`; runbook `1_kode/rerun/11_percobaan2.ps1`. Masukan Dissect Percobaan 2 dibuat pada Python 3.12 di akun lab
+lain; perintah persisnya tidak terekam, sehingga bagian itu hanya dapat direkonstruksi (lihat `1_kode/docs/COMMANDS_formal.md`
 bagian 8).
 
 ## Status reproduksi
@@ -123,12 +161,12 @@ eksplisit: (1) `experiments_summary.json` dan `baselines.json` dengan ekspor `ts
 (`extract_pc_artifacts.py`, `-j`). Pada masing-masing pengulangan itu sebagian masukan perantara dari run
 sebelumnya dipakai ulang. Pengulangan **penuh dari arsip NIST dalam satu rangkaian** (ekstraksi ulang,
 `tsk_recover`, `fls`, Dissect, tahap A sampai E) sedang diverifikasi; hasilnya akan ditambahkan di sini.
-Batasan yang diketahui ada di `docs/COMMANDS_formal.md` bagian 8.
+Batasan yang diketahui ada di `1_kode/docs/COMMANDS_formal.md` bagian 8.
 
-## Catatan penggunaan `rerun/`
+## Catatan penggunaan `1_kode/rerun/`
 
-Skrip `rerun/*.ps1` ditulis untuk susunan folder `D:\RM` dan keluaran `D:\RM_rerun`. Jika folder Anda berbeda, ubah
-konstanta di `rerun/_common.ps1` dan baris `Start-Transcript` pada tiap skrip. Skrip hanya membaca data asli dan
+Skrip `1_kode/rerun/*.ps1` ditulis untuk susunan folder `D:\RM` dan keluaran `D:\RM_rerun`. Jika folder Anda berbeda, ubah
+konstanta di `1_kode/rerun/_common.ps1` dan baris `Start-Transcript` pada tiap skrip. Skrip hanya membaca data asli dan
 menolak menimpa keluaran yang sudah ada.
 
 ## Atribusi dan lisensi

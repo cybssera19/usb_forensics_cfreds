@@ -1,0 +1,165 @@
+{
+  "rule": "complete=True hanya jika (sha256, size) identik dengan file seed NIST",
+  "usb_input": "D:\\RM\\data\\normalized\\usb02.json",
+  "seed_folder": "D:\\RM\\cfreds_2015_data_leakage_seed_files",
+  "seed_files_hashed": 40,
+  "usb_files": 41,
+  "marked_complete": 17,
+  "files": [
+    {
+      "usb_file_id": "194657a4adb78a7a17ee1187e0447815065587f002c5ca032f37b75d2fdf2247",
+      "export_path": "$OrphanFiles/design/winter_storm.amr",
+      "sha256": "38b74ea134cad46638ee8c4e2069b6df3b82c2c8696b0845911a9cc0028cb937",
+      "size": 14547968,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/RM#1/Secret Project Data/design/[secret_project]_revised_points.ppt"
+      ]
+    },
+    {
+      "usb_file_id": "5d70f91c52663d739fa5a716e181aea7c6e1abb39f9425473046ce4edd76b731",
+      "export_path": "$OrphanFiles/design/winter_whether_advisory.zip",
+      "sha256": "e4281831fd9381afe19cdacccaa772bf756511b26b3107a041c3c1dc5c5d0e09",
+      "size": 16381123,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/RM#1/Secret Project Data/design/[secret_project]_detailed_design.pptx",
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/design/[secret_project]_detailed_design.pptx"
+      ]
+    },
+    {
+      "usb_file_id": "31e002fdb708ccebf1836df4a10a4719ebaa8baa3566c34d9d94d6107ebd6ea2",
+      "export_path": "$OrphanFiles/PRICIN~1/my_favorite_cars.db",
+      "sha256": "c3a27848cc36843e2134581144cf400312a4c99bde3a8ca7a7299f1c69f5a037",
+      "size": 1260544,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/pricing decision/(secret_project)_price_analysis_#2.xls"
+      ]
+    },
+    {
+      "usb_file_id": "5743ede8467328d7188a5730a2b4e8fda137af3c61ebe0f7556c79c7e1b869fd",
+      "export_path": "$OrphanFiles/PRICIN~1/my_favorite_movies.7z",
+      "sha256": "a21c97be882a8926770fb667ad127e497a3c8879443c089e2477471d3d31a311",
+      "size": 100078,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/pricing decision/(secret_project)_price_analysis_#1.xlsx"
+      ]
+    },
+    {
+      "usb_file_id": "a9034fda4f0f0a2c9f6fe41073e4704c881e2aa27b0aa394dc28a301b4599e7f",
+      "export_path": "$OrphanFiles/PRICIN~1/new_years_day.jpg",
+      "sha256": "61618ba90846a6114d1aa95166aa9bd24822288e4da7202992b8d6de858b048c",
+      "size": 10237535,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/pricing decision/(secret_project)_market_analysis.xlsx"
+      ]
+    },
+    {
+      "usb_file_id": "128c5d5d5846b284e9c4d0ddb39c007b87e9a4a081467bcda8816a4e645304f1",
+      "export_path": "$OrphanFiles/PRICIN~1/super_bowl.avi",
+      "sha256": "1ff92527560b82ad15b09854d3f91425e19c17c4bd5106e3ed8a833edb504e30",
+      "size": 10289152,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/pricing decision/(secret_project)_market_shares.xls"
+      ]
+    },
+    {
+      "usb_file_id": "a8ba4ffc5d413976e888a60e639ac3970e9d8de3a68b3b50bf58eb36b74debfc",
+      "export_path": "$OrphanFiles/progress/my_friends.svg",
+      "sha256": "47767b8a114ce027dfcbbecfa962f9cd0bb170eba6d70c4eb107c256ce01bac9",
+      "size": 58368,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/progress/[secret_project]_progress_#3.doc"
+      ]
+    },
+    {
+      "usb_file_id": "89e240dfbc7910e2478e016d34ec37724854c8c5db64fd4e9626d67a0a5ffb4f",
+      "export_path": "$OrphanFiles/progress/my_smartphone.png",
+      "sha256": "6303987dc29d0a329dacc007f313ea96fa2fd0c53e75b99c07372cb90bb20d84",
+      "size": 4440235,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/progress/[secret_project]_progress_#1.docx"
+      ]
+    },
+    {
+      "usb_file_id": "57d76e75171600c6ede531e789a48eb6f7ee6aa7437362f4e85394ad3b0665af",
+      "export_path": "$OrphanFiles/progress/new_year_calendar.one",
+      "sha256": "7a620d5b3e25b0ca1acb82652fcb64c6c4f9c6a6bee918c281a2120bd095fd30",
+      "size": 27414,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/progress/[secret_project]_progress_#2.docx"
+      ]
+    },
+    {
+      "usb_file_id": "fbbf84db520153ba909ad6dbe0bbe3f1ea97694ac2e8dd50a0e8f46128ca261b",
+      "export_path": "$OrphanFiles/proposal/a_gift_from_you.gif",
+      "sha256": "f80cddc25df52bd8cf3828659c15fee5afb9ca245844bd379f59f4265a470586",
+      "size": 35226880,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/RM#1/Secret Project Data/proposal/[secret_project]_detailed_proposal.docx",
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/proposal/[secret_project]_detailed_proposal.docx"
+      ]
+    },
+    {
+      "usb_file_id": "5f75f2a54a9c6d02e574f55a4e45c6fc6714cf9b07b38c20c94819f0cee536aa",
+      "export_path": "$OrphanFiles/proposal/landscape.png",
+      "sha256": "4e1cfaf1b9d18b9606c6ed04e9a96afe3ce919a1233500d5b82c936c4f773e6a",
+      "size": 6484502,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/RM#1/Secret Project Data/proposal/[secret_project]_proposal.docx"
+      ]
+    },
+    {
+      "usb_file_id": "c2584d59e0fd3a79c25e0adedc2a0251f4d8d1ec564e2cdeb606324f077a3440",
+      "export_path": "$OrphanFiles/TECHNI~1/diary_#1d.txt",
+      "sha256": "54a73cf3ad1e0239ccb2bdf9809952f72e0cc2edbd5b46e9f7a8397b7fca8c4a",
+      "size": 121441,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/technical review/[secret_project]_technical_review_#1.docx"
+      ]
+    },
+    {
+      "usb_file_id": "bbf27f99625bac953c48d5c2a5eecbdd48f470c0bc7c08bdfd4482f1a8c9d2ca",
+      "export_path": "$OrphanFiles/TECHNI~1/diary_#1p.txt",
+      "sha256": "f4025d7dc0cc18ebefc72a699d1a71d84b386f7fa7ed3e86a1e39361e495d24f",
+      "size": 458267,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/technical review/[secret_project]_technical_review_#1.pptx"
+      ]
+    },
+    {
+      "usb_file_id": "0f44d5d81a3380abd5732509f9b9fd1e32b503fe621a0fa342965aa1bc4bf640",
+      "export_path": "$OrphanFiles/TECHNI~1/diary_#2d.txt",
+      "sha256": "9b7ce225e972e28ec465b7f4e0b122ccb8b10c08251d77f7fcc5f7671ec7d220",
+      "size": 658922,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/technical review/[secret_project]_technical_review_#2.docx"
+      ]
+    },
+    {
+      "usb_file_id": "4318fdd749cb3d02614b9f414093b3d3c4b877dfde52e0559766fd8a94414fda",
+      "export_path": "$OrphanFiles/TECHNI~1/diary_#2p.txt",
+      "sha256": "008a205c975760a0d247501b001bb0070efd0dd0b0390a5de67cb3570fa75e64",
+      "size": 1154560,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/technical review/[secret_project]_technical_review_#2.ppt"
+      ]
+    },
+    {
+      "usb_file_id": "25580bcf5f6dc4996315944218c49492db14e77e5486d6adc30f93cc848b4b3d",
+      "export_path": "$OrphanFiles/TECHNI~1/diary_#3d.txt",
+      "sha256": "6e2717ad91c842df49e1209cb30d9ceb4bfc4ca60e90bc2504377a38165d47df",
+      "size": 2360832,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/technical review/[secret_project]_technical_review_#3.doc"
+      ]
+    },
+    {
+      "usb_file_id": "0a6a89e5c22c61551b6263fb9c6fe10d65e278441acb51387965681b0083f8d4",
+      "export_path": "$OrphanFiles/TECHNI~1/diary_#3p.txt",
+      "sha256": "c468256f18fd2a44c6456ef814930f6514b2def3ba6b9d08a4a4d1755f348cea",
+      "size": 325120,
+      "seed_match": [
+        "cfreds_2015_data_leakage_seed_files/SECURED_DRIVE/Secret Project Data/technical review/[secret_project]_technical_review_#3.ppt"
+      ]
+    }
+  ]
+}
