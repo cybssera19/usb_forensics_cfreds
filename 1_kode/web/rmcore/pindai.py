@@ -1,12 +1,12 @@
-"""Pemindaian direktori kasus.
+"""Scanning of the case directory.
 
-Setiap berkas diklasifikasikan dari isinya, bukan dari namanya. Tidak ada
-daftar nama berkas yang diharapkan: apa pun yang dimasukkan pemeriksa ke
-direktori kasus diperiksa apa adanya, dan hasil pindai inilah yang nanti
-menentukan prosedur mana yang berlaku.
+Every file is classified by its contents, never by its name. There is no list
+of expected filenames: whatever the examiner puts in the case directory is
+examined as it is, and the scan result is what later decides which procedure
+applies.
 
-Direktori kasus hanya dibaca. Satu-satunya tempat tulis adalah subdirektori
-keluaran di dalam direktori itu.
+The case directory is opened read only. The only place written to is the
+output subdirectory inside it.
 """
 from __future__ import annotations
 
@@ -16,14 +16,14 @@ import struct
 from pathlib import Path
 
 SEKTOR = 512
-CUPLIK = 1 << 16          # 64 KiB pertama, cukup untuk semua tanda pengenal
-MAKS_BERKAS = 200_000     # pagar supaya direktori raksasa tidak menggantung
+CUPLIK = 1 << 16          # first 64 KiB, enough for every signature
+MAKS_BERKAS = 200_000     # guard so a huge directory cannot hang the scan
 
-# Jenis partisi MBR yang lazim, dipakai hanya sebagai petunjuk awal.
+# Common MBR partition types, used only as a first hint.
 MBR_JENIS = {
     0x07: "NTFS/exFAT", 0x0B: "FAT32", 0x0C: "FAT32 LBA", 0x0E: "FAT16 LBA",
-    0x06: "FAT16", 0x04: "FAT16 <32M", 0x01: "FAT12", 0x27: "NTFS pemulihan",
-    0x83: "Linux", 0x82: "Linux swap", 0xEE: "GPT pelindung", 0xEF: "EFI",
+    0x06: "FAT16", 0x04: "FAT16 <32M", 0x01: "FAT12", 0x27: "NTFS recovery",
+    0x83: "Linux", 0x82: "Linux swap", 0xEE: "GPT protective", 0xEF: "EFI",
 }
 
 
@@ -33,8 +33,13 @@ def ukuran_manusia(n: int) -> str:
         if n >= batas:
             nilai = n / batas
             teks = f"{nilai:.1f}" if nilai < 100 else f"{nilai:.0f}"
-            return teks.replace(".", ",") + " " + satuan
-    return f"{n} byte"
+            return teks + " " + satuan
+    return f"{n} bytes"
+
+
+def jml(n: int, tunggal: str, jamak: str | None = None) -> str:
+    """Count with the right singular or plural noun."""
+    return f"{n} {tunggal if n == 1 else (jamak or tunggal + 's')}"
 
 
 def _baca(path: Path, panjang: int = CUPLIK, posisi: int = 0) -> bytes:
@@ -52,7 +57,7 @@ def _teks(data: bytes) -> str:
 
 # --------------------------------------------------------- pembacaan citra
 def _fs_dari_boot(boot: bytes) -> str | None:
-    """Kenali sistem berkas dari sektor boot partisi."""
+    """Identify the file system from the partition boot sector."""
     if len(boot) < 512:
         return None
     if boot[3:11] == b"NTFS    ":
@@ -118,29 +123,29 @@ def _partisi_mbr(path: Path, ukuran: int) -> list[dict]:
 
 
 def baca_citra(path: Path, ukuran: int) -> dict | None:
-    """Kembalikan uraian citra bila berkas ini benar-benar citra media."""
+    """Describe the image when this file really is a media image."""
     kepala = _baca(path, 4096)
     if len(kepala) < 512:
         return None
 
     if kepala[:3] == b"EVF" or kepala[:8] == b"EVF2\x0d\x0a\x81\x00":
         return {"wadah": "EWF (E01)", "partisi": [], "terbaca": False,
-                "catatan": "Citra E01 perlu dibuka oleh Sleuth Kit atau libewf sebelum partisinya terbaca"}
+                "catatan": "an E01 image must be opened by Sleuth Kit or libewf before its partitions can be read"}
     if kepala[:8] == b"QFI\xfb" + b"\x00" * 4 or kepala[:4] == b"QFI\xfb":
         return {"wadah": "QCOW", "partisi": [], "terbaca": False,
-                "catatan": "Citra QCOW perlu dikonversi ke mentah sebelum diperiksa"}
+                "catatan": "a QCOW image must be converted to raw before it can be examined"}
     if kepala[:7] == b"AFF\x00\x00\x00\x00":
-        return {"wadah": "AFF", "partisi": [], "terbaca": False, "catatan": "Citra AFF belum didukung"}
+        return {"wadah": "AFF", "partisi": [], "terbaca": False, "catatan": "AFF images are not supported yet"}
 
     partisi = _partisi_mbr(path, ukuran) or _partisi_gpt(path, ukuran)
     if partisi:
-        return {"wadah": "mentah", "partisi": partisi, "terbaca": True}
+        return {"wadah": "raw", "partisi": partisi, "terbaca": True}
 
     fs = _fs_dari_boot(kepala[:512])          # citra satu volume tanpa tabel partisi
     if fs:
-        return {"wadah": "mentah", "terbaca": True, "tanpa_tabel": True, "partisi": [
+        return {"wadah": "raw", "terbaca": True, "tanpa_tabel": True, "partisi": [
             {"nomor": 1, "mulai_sektor": 0, "panjang_sektor": ukuran // SEKTOR,
-             "ukuran": ukuran, "fs": fs, "jenis": fs, "skema": "tanpa tabel partisi"}]}
+             "ukuran": ukuran, "fs": fs, "jenis": fs, "skema": "no partition table"}]}
     return None
 
 
@@ -149,18 +154,21 @@ def ringkas_citra(u: dict, ukuran: int) -> str:
         return f"{u['wadah']}, {ukuran_manusia(ukuran)}, {u.get('catatan', '')}".rstrip(", ")
     berisi = [p for p in u["partisi"] if p.get("fs")]
     utama = (max(berisi, key=lambda p: p["ukuran"])["fs"] if berisi
-             else "sistem berkas tidak dikenali")
+             else "unrecognised file system")
     n = len(u["partisi"])
     if u.get("tanpa_tabel"):
-        return f"{utama} {ukuran_manusia(ukuran)}, satu volume tanpa tabel partisi"
-    return f"{utama} {ukuran_manusia(ukuran)}, {n} partisi"
+        return f"{utama} {ukuran_manusia(ukuran)}, single volume, no partition table"
+    return f"{utama} {ukuran_manusia(ukuran)}, " + jml(n, "partition")
 
 
 # ------------------------------------------------------ pengenalan artefak
 def _baris_json(data: bytes, batas: int = 40):
-    """Ambil beberapa objek JSON pertama dari berkas JSON Lines."""
+    """Take the first few JSON objects from a JSON Lines file."""
     keluar = []
-    for baris in _teks(data).splitlines()[:batas]:
+    teks = _teks(data)
+    if teks.startswith("\xef\xbb\xbf"):          # UTF-8 byte order mark, read as latin-1
+        teks = teks[3:]
+    for baris in teks.splitlines()[:batas]:
         baris = baris.strip()
         if not baris.startswith("{"):
             continue
@@ -172,10 +180,11 @@ def _baris_json(data: bytes, batas: int = 40):
 
 
 def _kenali_jsonl(data: bytes) -> tuple[str, str] | None:
-    """Kenali keluaran Dissect dari bentuk recordnya."""
+    """Identify Dissect output from the shape of its records."""
     baris = [r for r in _baris_json(data) if r.get("_type") != "recorddescriptor"]
     deskriptor = " ".join(
         str(r.get("name", "")) + " " + " ".join(map(str, r.get("fields", []) or []))
+        + " " + str(r.get("_data", ""))          # Dissect writes ["windows/shellbag", [...]]
         for r in _baris_json(data) if r.get("_type") == "recorddescriptor")
     kunci = set()
     for r in baris[:20]:
@@ -183,25 +192,25 @@ def _kenali_jsonl(data: bytes) -> tuple[str, str] | None:
     teks = deskriptor.lower()
 
     if "usn" in kunci and "reason" in kunci:
-        return "usn", f"{len(baris)} record jurnal perubahan"
+        return "usn", jml(len(baris), "change journal record")
     if "usnjrnl" in teks:
-        return "usn", "keluaran usnjrnl"
+        return "usn", "usnjrnl output"
     if kunci & {"lnk_path", "local_base_path", "lnk_net_name"}:
         contoh = " ".join(str(r.get("lnk_path", "")) for r in baris[:20]).lower()
         if "automaticdestinations" in contoh or "customdestinations" in contoh or "jumplist" in teks:
-            return "jumplist", f"{len(baris)} tautan daftar lompat"
-        return "lnk", f"{len(baris)} berkas pintasan"
+            return "jumplist", jml(len(baris), "jump list entry", "jump list entries")
+        return "lnk", jml(len(baris), "shortcut record")
     if kunci & {"serial", "vendor", "product"} and kunci & {"first_insert", "last_insert", "source"}:
-        return "registry", f"{len(baris)} perangkat pada registry"
+        return "registry", jml(len(baris), "device") + " in the registry"
     if "shellbag" in teks or kunci & {"regf_mtime", "shellbag"} == {"shellbag"}:
-        return "shellbag", f"{len(baris)} entri penelusuran folder"
+        return "shellbag", jml(len(baris), "folder browsing entry", "folder browsing entries")
     if baris and {"path", "ts"} <= kunci:
-        return "dissect_lain", f"{len(baris)} record Dissect"
+        return "dissect_lain", jml(len(baris), "Dissect record")
     return None
 
 
 def _kenali_body_fls(data: bytes) -> str | None:
-    """Body file keluaran fls: 11 ruas dipisah tanda pipa, lima ruas terakhir angka."""
+    """An fls body file: 11 pipe separated fields, the last five numeric."""
     baris = [b for b in _teks(data).splitlines() if b.strip()][:200]
     if len(baris) < 2:
         return None
@@ -213,21 +222,21 @@ def _kenali_body_fls(data: bytes) -> str | None:
         if all(r.strip().lstrip("-").isdigit() for r in ruas[-5:]):
             sah += 1
     if sah >= max(2, len(baris) // 2):
-        return f"{sah} baris metadata waktu berkas"
+        return jml(sah, "line") + " of file time metadata"
     return None
 
 
 def _kenali_json_ternormalisasi(path: Path, data: bytes, ukuran: int) -> tuple[str, str] | None:
-    """JSON hasil mesin korelasi: inventaris berkas, record bukti, atau hasil korelasi."""
+    """JSON from the correlation engine: file inventory, evidence records, or results."""
     awal = _teks(data).lstrip()[:1]
     if awal not in ("[", "{"):
         return None
-    if ukuran > 96 << 20:                      # terlalu besar untuk dibaca utuh
+    if ukuran > 96 << 20:                      # too large to read whole
         cuplikan = _teks(data)
         if "artifact_correlation_v1" in cuplikan:
-            return "korelasi", "hasil korelasi, berkas besar"
+            return "korelasi", "correlation result, large file"
         if '"kind"' in cuplikan and "file_reference" in cuplikan:
-            return "record_bukti", f"record bukti, {ukuran_manusia(ukuran)}"
+            return "record_bukti", f"evidence records, {ukuran_manusia(ukuran)}"
         return None
     try:
         isi = json.loads(path.read_text(encoding="utf-8", errors="replace"))
@@ -235,35 +244,38 @@ def _kenali_json_ternormalisasi(path: Path, data: bytes, ukuran: int) -> tuple[s
         return None
     if isinstance(isi, dict):
         if isi.get("method") == "artifact_correlation_v1":
-            return "korelasi", f"{len(isi.get('files', []))} berkas media sudah dinilai"
+            return "korelasi", jml(len(isi.get("files", [])), "media file") + " already assessed"
         if isi.get("method"):
             return "hasil_mesin", str(isi.get("method"))
         if "registry_usbstor" in isi or "setupapi_first_install" in isi:
-            return "inventaris_perangkat", "inventaris perangkat"
+            return "inventaris_perangkat", "device inventory"
+        nilai = [v for v in isi.values() if isinstance(v, dict)]
+        if nilai and len(nilai) == len(isi) and all("serial" in v for v in nilai):
+            return "peta_perangkat", jml(len(nilai), "medium", "media") + " mapped to a serial number"
         return None
     if isinstance(isi, list) and isi and isinstance(isi[0], dict):
         jenis = {r.get("kind") for r in isi[:200] if isinstance(r, dict)}
         if jenis <= {"file", "file_reference", "copy_operation"} and jenis:
             if jenis == {"file"}:
-                return "inventaris", f"{len(isi)} berkas hasil ekspor"
-            return "record_bukti", f"{len(isi)} record bukti"
+                return "inventaris", jml(len(isi), "exported file")
+            return "record_bukti", jml(len(isi), "evidence record")
     return None
 
 
 def kenali(path: Path, ukuran: int) -> tuple[str, str, dict] | None:
-    """Kembalikan (peran, keterangan, tambahan) atau None bila bukan bahan pemeriksaan."""
+    """Return (role, description, extra), or None when this is not examination material."""
     if ukuran == 0:
         return None
     data = _baca(path)
 
     if data[:6] == b"7z\xbc\xaf\x27\x1c":
-        return "arsip", f"arsip 7z, {ukuran_manusia(ukuran)}", {"format": "7z"}
+        return "arsip", f"7z archive, {ukuran_manusia(ukuran)}", {"format": "7z"}
     if data[:4] in (b"PK\x03\x04", b"PK\x05\x06"):
-        return "arsip", f"arsip zip, {ukuran_manusia(ukuran)}", {"format": "zip"}
+        return "arsip", f"zip archive, {ukuran_manusia(ukuran)}", {"format": "zip"}
     if data[:6] in (b"Rar!\x1a\x07",):
-        return "arsip", f"arsip rar, {ukuran_manusia(ukuran)}", {"format": "rar"}
+        return "arsip", f"rar archive, {ukuran_manusia(ukuran)}", {"format": "rar"}
     if data[:6] == b"\xfd7zXZ\x00" or data[:2] == b"\x1f\x8b":
-        return "arsip", f"arsip terkompresi, {ukuran_manusia(ukuran)}", {"format": "gz/xz"}
+        return "arsip", f"compressed archive, {ukuran_manusia(ukuran)}", {"format": "gz/xz"}
 
     if ukuran >= 1 << 20:
         uraian = baca_citra(path, ukuran)
@@ -273,18 +285,18 @@ def kenali(path: Path, ukuran: int) -> tuple[str, str, dict] | None:
     if data[:4] == b"regf":
         nama = path.name.lower()
         peran = "shellbag" if nama.startswith("ntuser") else "hive"
-        ket = "hive NTUSER.DAT, sumber riwayat penelusuran folder" if peran == "shellbag" \
-            else f"hive registry {path.name}"
+        ket = "NTUSER.DAT hive, source of folder browsing history" if peran == "shellbag" \
+            else f"registry hive {path.name}"
         return peran, ket, {}
     if data[:8] == b"\x4c\x00\x00\x00\x01\x14\x02\x00":
-        return "lnk", "berkas pintasan Windows", {}
+        return "lnk", "Windows shortcut file", {}
     if data[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" and "destinations-ms" in path.name.lower():
-        return "jumplist", "berkas daftar lompat", {}
+        return "jumplist", "jump list file", {}
 
     cuplikan = _teks(data[:CUPLIK])
     if "[Device Install" in cuplikan and "Section start" in cuplikan:
         n = cuplikan.count("[Device Install")
-        return "setupapi", f"log pemasangan perangkat, {n}+ catatan", {}
+        return "setupapi", "device install log, at least " + jml(n, "entry", "entries"), {}
 
     jl = _kenali_jsonl(data)
     if jl:
@@ -303,15 +315,15 @@ def kenali(path: Path, ukuran: int) -> tuple[str, str, dict] | None:
 # ------------------------------------------------------------- pemindaian
 PERAN_ARTEFAK = ("usn", "lnk", "jumplist", "shellbag", "setupapi", "registry")
 NAMA_ARTEFAK = {
-    "usn": "USN journal", "lnk": "LNK", "jumplist": "Jumplist",
-    "shellbag": "Shellbag", "setupapi": "setupapi", "registry": "Registry USB",
+    "usn": "USN journal", "lnk": "LNK", "jumplist": "Jump list",
+    "shellbag": "Shellbag", "setupapi": "setupapi", "registry": "USB registry",
 }
 
 
 def pindai(folder: str | os.PathLike, nama_keluaran: str = "_rm_out") -> dict:
     akar = Path(folder).expanduser()
     if not akar.is_dir():
-        raise FileNotFoundError(f"Direktori kasus tidak ditemukan: {akar}")
+        raise FileNotFoundError(f"Case directory not found: {akar}")
     akar = akar.resolve()
     keluaran = akar / nama_keluaran
 
@@ -330,7 +342,7 @@ def pindai(folder: str | os.PathLike, nama_keluaran: str = "_rm_out") -> dict:
         for nama in berkas:
             if dilihat >= MAKS_BERKAS:
                 peringatan.append(
-                    f"Pemindaian dihentikan pada {MAKS_BERKAS} berkas. Persempit direktori kasus.")
+                    f"Scanning stopped at {MAKS_BERKAS} files. Narrow the case directory.")
                 break
             dilihat += 1
             jalur = p_induk / nama
@@ -360,21 +372,22 @@ def pindai(folder: str | os.PathLike, nama_keluaran: str = "_rm_out") -> dict:
         if dilihat >= MAKS_BERKAS:
             break
 
-    # Berkas pintasan dan daftar lompat sering berjumlah ratusan. Yang diringkas
-    # hanya keterangannya; daftar sumber tetap utuh supaya langkah berikutnya
-    # membaca berkas yang sebenarnya, bukan ringkasan.
+    # Shortcut and jump list files often run into the hundreds. Only the
+    # description is condensed; the source list stays whole so later steps read
+    # the real files rather than a summary.
     ringkasan_det = {}
     for peran in ("lnk", "jumplist"):
         if len(artefak[peran]) > 3:
             induk_umum = os.path.commonpath([b["path"] for b in artefak[peran]])
-            ringkasan_det[peran] = (f"{len(artefak[peran])} berkas pada "
-                                    f"{os.path.relpath(induk_umum, akar)}")
+            ringkasan_det[peran] = (jml(len(artefak[peran]), "file") + " under "
+                                    + os.path.relpath(induk_umum, akar))
 
     citra.sort(key=lambda b: -b["ukuran"])
     ntfs = [b for b in citra if any((p.get("fs") or "") == "NTFS" for p in b.get("partisi", []))]
 
-    # Usulan peran, bukan keputusan: citra NTFS terbesar biasanya komputer,
-    # sisanya media lepas. Pemeriksa dapat mengubahnya sebelum prosedur disusun.
+    # A proposal, not a decision: the largest NTFS image is usually the
+    # computer and the rest removable media. The examiner can change this
+    # before the procedure is derived.
     for i, b in enumerate(citra):
         b["media_id"] = f"M{i + 1:02d}"
         b["peran"] = "komputer" if (ntfs and b is ntfs[0]) else "media"
@@ -386,25 +399,25 @@ def pindai(folder: str | os.PathLike, nama_keluaran: str = "_rm_out") -> dict:
             ringkas_artefak[peran] = {
                 "status": "ada",
                 "det": ringkasan_det.get(peran) or (ada[0]["det"] if len(ada) == 1
-                       else f"{len(ada)} sumber, termasuk {ada[0]['nama']}"),
+                       else jml(len(ada), "source") + f", including {ada[0]['nama']}"),
                 "sumber": [b["relatif"] for b in ada],
                 "sumber_penuh": [b["path"] for b in ada],
             }
         elif ntfs:
             ringkas_artefak[peran] = {
                 "status": "mungkin",
-                "det": f"belum diekspor, kemungkinan berada di dalam {ntfs[0]['nama']}",
+                "det": f"not exported yet, likely inside {ntfs[0]['nama']}",
                 "sumber": [], "sumber_penuh": [], "perlu": "Dissect",
             }
         else:
-            ringkas_artefak[peran] = {"status": "tidak", "det": "tidak ada sumber",
+            ringkas_artefak[peran] = {"status": "tidak", "det": "no source",
                                       "sumber": [], "sumber_penuh": []}
 
     if not citra and not arsip and not any(
             v["status"] == "ada" for v in ringkas_artefak.values()) and not turunan:
-        peringatan.append("Tidak ada bahan pemeriksaan yang dikenali pada direktori ini.")
+        peringatan.append("No examination material was recognised in this directory.")
     if arsip and not citra:
-        peringatan.append("Citra media masih berada di dalam arsip dan perlu dibuka lebih dulu.")
+        peringatan.append("The media image is still inside an archive and must be extracted first.")
 
     return {
         "folder": str(akar), "tulis": nama_keluaran,

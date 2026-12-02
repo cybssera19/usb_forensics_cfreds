@@ -1,12 +1,12 @@
-"""RM Forensik: antarmuka web lokal untuk pemeriksaan media penyimpanan.
+"""RM Forensic: a local web interface for examining storage media.
 
-Hanya mendengarkan di 127.0.0.1. Tidak ada data yang keluar dari komputer ini.
-Direktori kasus dibuka baca saja; seluruh keluaran ditulis ke satu subdirektori
-di dalam direktori kasus itu sendiri.
+Listens on 127.0.0.1 only. No data leaves this computer. The case directory is
+opened read only; all output is written to one subdirectory inside that same
+case directory.
 
-Jalankan:
+Run:
     python app.py
-lalu buka http://127.0.0.1:5057
+then open http://127.0.0.1:5057
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ AKTIF: str | None = None
 KERJA: dict[str, threading.Thread] = {}
 
 
-# ------------------------------------------------------------- pembantu
+# ------------------------------------------------------------- helpers
 def _daftar() -> list[dict]:
     if DAFTAR.is_file():
         try:
@@ -74,7 +74,7 @@ def _aktif() -> Kasus | None:
 def _butuh() -> Kasus:
     k = _aktif()
     if k is None:
-        raise LookupError("Belum ada kasus yang dibuka")
+        raise LookupError("No case is open yet")
     return k
 
 
@@ -96,7 +96,7 @@ def _galat(e):
     return jsonify({"error": str(e)}), 500
 
 
-# ----------------------------------------------------------------- berkas
+# ------------------------------------------------------------------ files
 @app.get("/")
 def halaman():
     return send_from_directory(UI, "index.html")
@@ -109,10 +109,10 @@ def berkas_ui(berkas: str):
     return send_from_directory(UI, "index.html")
 
 
-# ------------------------------------------------------------ penelusuran
+# -------------------------------------------------------------- browsing
 @app.get("/api/telusur")
 def telusur():
-    """Penelusuran folder untuk memilih direktori kasus."""
+    """Folder browsing, for picking the case directory."""
     p = request.args.get("path", "")
     if not p:
         if os.name == "nt":
@@ -123,19 +123,19 @@ def telusur():
                         "folder": [{"nama": a, "path": a} for a in akar]})
     jalur = Path(p).expanduser()
     if not jalur.is_dir():
-        return jsonify({"error": f"Bukan folder: {jalur}"}), 400
+        return jsonify({"error": f"Not a folder: {jalur}"}), 400
     anak = []
     try:
         for d in sorted(jalur.iterdir(), key=lambda x: x.name.lower()):
             if d.is_dir() and not d.name.startswith("."):
                 anak.append({"nama": d.name, "path": str(d)})
     except PermissionError:
-        return jsonify({"error": "Tidak punya izin membaca folder ini"}), 403
+        return jsonify({"error": "No permission to read this folder"}), 403
     induk = str(jalur.parent) if jalur.parent != jalur else None
     return jsonify({"path": str(jalur), "induk": induk, "folder": anak[:500]})
 
 
-# ----------------------------------------------------------------- kasus
+# ------------------------------------------------------------------- case
 @app.get("/api/keadaan")
 def keadaan():
     k = _aktif()
@@ -154,9 +154,9 @@ def buka_kasus():
     b = request.get_json(force=True, silent=True) or {}
     folder = (b.get("folder") or "").strip()
     if not folder:
-        return jsonify({"error": "Direktori kasus belum diisi"}), 400
+        return jsonify({"error": "The case directory has not been given"}), 400
     if not Path(folder).expanduser().is_dir():
-        return jsonify({"error": f"Direktori tidak ditemukan: {folder}"}), 400
+        return jsonify({"error": f"Directory not found: {folder}"}), 400
     k = _buka(folder, (b.get("tulis") or "_rm_out").strip() or "_rm_out")
     _catat_kasus(k)
     return jsonify(k.ringkas())
@@ -194,10 +194,10 @@ def tujuan():
     b = request.get_json(force=True, silent=True) or {}
     pilih = b.get("tujuan")
     if pilih not in R.PETA_TUJUAN:
-        return jsonify({"error": f"Tujuan tidak dikenal: {pilih}"}), 400
+        return jsonify({"error": f"Unknown objective: {pilih}"}), 400
     kurang = R.cukup_bahan(R.PETA_TUJUAN[pilih], k.pindai or {"citra": [], "artefak": {}})
     if kurang:
-        return jsonify({"error": "Bukti tidak memadai: " + "; ".join(kurang)}), 400
+        return jsonify({"error": "Evidence is not sufficient: " + "; ".join(kurang)}), 400
     k.tujuan = pilih
     k.simpan()
     return jsonify(k.ringkas())
@@ -207,12 +207,12 @@ def tujuan():
 def izin():
     k = _butuh()
     if not (k.pindai and k.tujuan):
-        return jsonify({"error": "Pindai direktori kasus dan tetapkan tujuan lebih dulu"}), 400
+        return jsonify({"error": "Scan the case directory and set an objective first"}), 400
     k.izin = True
     k.keluar.mkdir(parents=True, exist_ok=True)
-    k.jejak.tambah("izin", "pernyataan akses diberikan",
+    k.jejak.tambah("izin", "access statement given",
                    masukan=[str(k.kasus)], keluaran=[str(k.keluar)],
-                   catatan="bukti dibaca saja, keluaran ditulis ke direktori keluaran")
+                   catatan="exhibits read only, output written to the output directory")
     k.simpan()
     return jsonify(k.ringkas())
 
@@ -223,12 +223,12 @@ def rencana():
     return jsonify(k.rencana() or {})
 
 
-# ------------------------------------------------------------ pelaksanaan
+# ------------------------------------------------------------- execution
 def _mulai(k: Kasus, kerja) -> None:
     kunci = str(k.kasus)
     lama = KERJA.get(kunci)
     if lama and lama.is_alive():
-        raise RuntimeError("Masih ada langkah yang berjalan")
+        raise RuntimeError("A step is still running")
     t = threading.Thread(target=kerja, daemon=True)
     KERJA[kunci] = t
     t.start()
@@ -238,7 +238,7 @@ def _mulai(k: Kasus, kerja) -> None:
 def jalankan_langkah(lid: str):
     k = _butuh()
     if not k.izin:
-        return jsonify({"error": "Pernyataan akses belum diberikan"}), 403
+        return jsonify({"error": "The access statement has not been given"}), 403
     try:
         _mulai(k, lambda: k.jalankan_langkah(lid))
     except RuntimeError as e:
@@ -250,7 +250,7 @@ def jalankan_langkah(lid: str):
 def jalankan_semua():
     k = _butuh()
     if not k.izin:
-        return jsonify({"error": "Pernyataan akses belum diberikan"}), 403
+        return jsonify({"error": "The access statement has not been given"}), 403
     try:
         _mulai(k, k.jalankan_semua)
     except RuntimeError as e:
@@ -267,7 +267,7 @@ def log(lid: str):
                     "keluaran": s.get("keluaran", [])})
 
 
-# ------------------------------------------------------------------ hasil
+# ---------------------------------------------------------------- results
 @app.get("/api/temuan")
 def temuan():
     k = _butuh()
@@ -306,14 +306,15 @@ def laporan_pdf():
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--port", type=int, default=5057)
-    p.add_argument("--kasus", help="langsung buka direktori kasus ini")
-    p.add_argument("--tanpa-browser", action="store_true")
+    p.add_argument("--kasus", help="open this case directory straight away")
+    p.add_argument("--tanpa-browser", action="store_true",
+                   help="do not open the browser automatically")
     a = p.parse_args()
     if a.kasus:
         _buka(a.kasus)
     alamat = f"http://127.0.0.1:{a.port}"
-    print("RM Forensik berjalan lokal di", alamat)
-    print("Barang bukti dibuka baca saja. Tidak ada data yang dikirim ke luar komputer ini.")
+    print("RM Forensic is running locally at", alamat)
+    print("Exhibits are opened read only. No data is sent outside this computer.")
     if not a.tanpa_browser and not os.environ.get("RM_TANPA_BROWSER"):
         threading.Timer(1.0, lambda: webbrowser.open(alamat)).start()
     app.run(host="127.0.0.1", port=a.port, threaded=True)

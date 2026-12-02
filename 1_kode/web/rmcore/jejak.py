@@ -1,7 +1,7 @@
-"""Jejak pemeriksaan: catatan berantai yang tidak bisa disunting diam-diam.
+"""Examination trail: a chained record that cannot be edited unnoticed.
 
-Setiap entri memuat hash entri sebelumnya, jadi satu baris yang diubah atau
-dihapus akan memutus rantai dan terlihat pada pemeriksaan ulang.
+Every entry carries the hash of the one before it, so a single line that is
+changed or removed breaks the chain and shows up when the trail is re-checked.
 """
 from __future__ import annotations
 

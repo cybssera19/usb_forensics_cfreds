@@ -1,17 +1,17 @@
-"""Penulis PDF seadanya, tanpa pustaka luar.
+"""A minimal PDF writer, with no external library.
 
-Hanya yang diperlukan laporan: teks Helvetica, garis tipis, penomoran halaman.
-Dibuat sendiri supaya unduhan PDF tetap bekerja pada komputer yang tidak boleh
-memasang paket tambahan.
+Only what the report needs: Helvetica text, hairlines, page numbers. Written
+here so that the PDF download keeps working on a machine where extra packages
+cannot be installed.
 """
 from __future__ import annotations
 
 from datetime import datetime
 
-LEBAR, TINGGI = 595.28, 841.89          # A4 dalam poin
+LEBAR, TINGGI = 595.28, 841.89          # A4 in points
 TEPI_X, TEPI_ATAS, TEPI_BAWAH = 56, 64, 56
 
-# Lebar karakter Helvetica (per 1000 unit) secukupnya untuk membungkus baris.
+# Helvetica character widths (per 1000 units), enough to wrap lines.
 _SEMPIT = set(" iIjlt.,:;'|!()[]{}/\\")
 _LEBAR_H = set("mMwWABCDGHKNOQRUVXYZ@%&")
 
@@ -64,7 +64,7 @@ class Dokumen:
         self.y = TINGGI - TEPI_ATAS
         self._halaman_baru(pertama=True)
 
-    # ------------------------------------------------------------ halaman
+    # ------------------------------------------------------------ pages
     def _halaman_baru(self, pertama: bool = False) -> None:
         if not pertama:
             self.halaman.append(self._isi)
@@ -75,6 +75,7 @@ class Dokumen:
         self._gambar(self.judul, 9, abu=True)
         self.y -= 6
         self.garis()
+        self.y -= 16
 
     def _ruang(self, butuh: float) -> None:
         if self.y - butuh < TEPI_BAWAH:
@@ -88,7 +89,7 @@ class Dokumen:
             f"{w[0]:.3f} {w[1]:.3f} {w[2]:.3f} rg "
             f"1 0 0 1 {x:.2f} {self.y:.2f} Tm ({_lepas(_latin(teks))}) Tj ET")
 
-    # -------------------------------------------------------------- unsur
+    # -------------------------------------------------------------- elements
     def judul_besar(self, teks: str) -> None:
         self._ruang(46)
         self.y -= 10
@@ -110,8 +111,8 @@ class Dokumen:
         self._isi.append(f"{tebal} w 0.82 0.82 0.84 RG {TEPI_X} {self.y:.2f} m "
                          f"{LEBAR - TEPI_X} {self.y:.2f} l S")
 
-    def baris(self, kiri: str, kanan: str = "", ukuran: float = 9.5) -> None:
-        lebar_kiri = 150
+    def baris(self, kiri: str, kanan: str = "", ukuran: float = 9.5,
+              lebar_kiri: float = 150) -> None:
         potongan = bungkus(kanan, ukuran, LEBAR - TEPI_X * 2 - lebar_kiri - 10)
         self._ruang(len(potongan) * (ukuran + 3) + 6)
         self._gambar(kiri, ukuran, abu=True)
@@ -150,7 +151,7 @@ class Dokumen:
             self.y -= 11
         self.y -= 3
 
-    # ------------------------------------------------------------ keluaran
+    # ------------------------------------------------------------ output
     def byte(self) -> bytes:
         self.halaman.append(self._isi)
         n = len(self.halaman)
@@ -164,14 +165,14 @@ class Dokumen:
                           b"/Encoding /WinAnsiEncoding >>")
         id_font2 = tambah(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold "
                           b"/Encoding /WinAnsiEncoding >>")
-        id_halaman = len(objek) + 1 + 2 * n + 1      # perkiraan, dibetulkan di bawah
+        id_halaman = len(objek) + 1 + 2 * n + 1      # an estimate, corrected below
 
         id_isi, id_laman = [], []
         for i, isi in enumerate(self.halaman, 1):
             teks = "\n".join(isi) + "\n"
             teks += (f"BT /F1 8 Tf 0.55 0.55 0.57 rg 1 0 0 1 "
                      f"{LEBAR - TEPI_X - 40:.2f} {TEPI_BAWAH - 22:.2f} Tm "
-                     f"(Halaman {i} / {n}) Tj ET")
+                     f"(Page {i} of {n}) Tj ET")
             data = teks.encode("latin-1", "replace")
             id_isi.append(tambah(b"<< /Length %d >>\nstream\n" % len(data) + data + b"\nendstream"))
         for i in range(n):
@@ -182,7 +183,7 @@ class Dokumen:
         id_halaman_asli = tambah(
             b"<< /Type /Pages /Kids [" + b" ".join(b"%d 0 R" % x for x in id_laman)
             + b"] /Count %d >>" % n)
-        # betulkan rujukan induk bila perkiraan meleset
+        # fix the parent reference when the estimate was off
         if id_halaman_asli != id_halaman:
             for i, x in enumerate(id_laman):
                 objek[x - 1] = objek[x - 1].replace(b"/Parent %d 0 R" % id_halaman,

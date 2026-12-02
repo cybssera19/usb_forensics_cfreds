@@ -1,7 +1,7 @@
-"""Satu kasus: direktori yang dipilih pemeriksa, beserta seluruh keadaannya.
+"""One case: the directory the examiner picked, and all of its state.
 
-Sebelum pernyataan akses diberikan, alat ini hanya membaca. Direktori keluaran
-baru dibuat pada langkah pertama yang dijalankan.
+Until the access statement is given, this tool only reads. The output directory
+is created when the first step runs.
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ class Kasus:
         self._kunci = threading.Lock()
         self.muat()
 
-    # ------------------------------------------------------------ keadaan
+    # ------------------------------------------------------------- state
     @property
     def berkas_keadaan(self) -> Path:
         return self.keluar / KEADAAN
@@ -48,6 +48,7 @@ class Kasus:
     def muat(self) -> None:
         p = self.berkas_keadaan
         if not p.is_file():
+            self._muat_bawaan()
             return
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
@@ -60,6 +61,25 @@ class Kasus:
         self.hasil = d.get("hasil") or {}
         self.status = d.get("status") or {}
 
+    def _muat_bawaan(self) -> None:
+        """Defaults that travel with the case directory (rm_settings.json), if any.
+
+        Only time zone offsets and serial numbers are taken. They show up in the
+        settings like any other value, and the examiner can change them.
+        """
+        p = self.kasus / "rm_settings.json"
+        if not p.is_file():
+            return
+        try:
+            d = json.loads(p.read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError):
+            return
+        for kunci in ("zona_media", "zona_komputer"):
+            if isinstance(d.get(kunci), int):
+                self.atur[kunci] = d[kunci]
+        if isinstance(d.get("serial"), dict):
+            self.atur["serial"].update({str(a): str(b) for a, b in d["serial"].items()})
+
     def simpan(self) -> None:
         if not self.izin:
             return
@@ -71,25 +91,25 @@ class Kasus:
             "atur": self.atur, "hasil": self.hasil, "status": self.status,
         }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # ------------------------------------------------------------- pindai
+    # -------------------------------------------------------------- scan
     def lakukan_pindai(self) -> dict:
         self.pindai = pindai(self.kasus, self.nama_keluaran)
         self.perkakas = R.cari_perkakas(self.atur.get("perkakas"))
         if self.izin:
-            self.jejak.tambah("pindai", "memindai direktori kasus",
+            self.jejak.tambah("pindai", "scanned the case directory",
                               masukan=[str(self.kasus)],
-                              catatan=f"{self.pindai['diperiksa']} berkas diperiksa")
+                              catatan=f"{self.pindai['diperiksa']} files examined")
             self.simpan()
         return self.pindai
 
     def perbarui_peran(self) -> None:
-        """Peran yang ditetapkan pemeriksa menimpa usulan hasil pindai."""
+        """A role set by the examiner overrides the scan's proposal."""
         pilih = self.atur.get("peran") or {}
         for c in (self.pindai or {}).get("citra", []):
             if c["media_id"] in pilih:
                 c["peran"] = pilih[c["media_id"]]
 
-    # ------------------------------------------------------------ rencana
+    # ------------------------------------------------------------- plan
     def pilihan_tujuan(self) -> list[dict]:
         if not self.pindai:
             return []
@@ -124,7 +144,7 @@ class Kasus:
         r["selesai"] = sum(1 for l in r["langkah"] if l["status"] == "selesai")
         return r
 
-    # ----------------------------------------------------------- pelaksana
+    # ----------------------------------------------------------- execution
     def butuh_mesin(self) -> M.Mesin:
         if self._mesin is None:
             self._mesin, galat = M.muat(self.atur.get("mesin"), Path(__file__).parent.parent)
@@ -136,14 +156,14 @@ class Kasus:
         self.status.setdefault(lid, {}).update(nilai)
 
     def jalankan_langkah(self, lid: str) -> dict:
-        """Jalankan satu langkah. Mengembalikan ringkasan; log tersimpan di status."""
+        """Run one step. Returns a summary; the log is kept in status."""
         if not self.izin:
-            raise PermissionError("Pernyataan akses belum diberikan")
+            raise PermissionError("The access statement has not been given")
         if lid not in L.PELAKSANA:
-            raise KeyError(f"Langkah tidak dikenal: {lid}")
+            raise KeyError(f"Unknown step: {lid}")
         with self._kunci:
             if self.sedang:
-                raise RuntimeError(f"Langkah {self.sedang} masih berjalan")
+                raise RuntimeError(f"Step {self.sedang} is still running")
             self.sedang = lid
         baris: list[str] = []
 
@@ -167,34 +187,34 @@ class Kasus:
                               catatan=status)
             return {"ok": hasil.get("ok", False), "ringkas": hasil.get("ringkas", "")}
         except Exception as e:                                   # noqa: BLE001
-            lapor("GAGAL: " + str(e))
+            lapor("FAILED: " + str(e))
             lapor(traceback.format_exc().strip().splitlines()[-1])
             self._catat(lid, status="gagal", ringkas=str(e), durasi=_lama(time.monotonic() - mulai),
                         log="\n".join(baris[-400:]), maju=None)
-            self.jejak.tambah(lid, "langkah gagal", catatan=str(e))
+            self.jejak.tambah(lid, "step failed", catatan=str(e))
             return {"ok": False, "ringkas": str(e)}
         finally:
             self.sedang = None
             self.simpan()
 
     def jalankan_semua(self) -> dict:
-        """Jalankan prosedur berurutan, berhenti pada kegagalan pertama."""
+        """Run the procedure in order, stopping at the first failure."""
         r = self.rencana()
         if not r:
-            return {"ok": False, "ringkas": "prosedur belum tersusun"}
+            return {"ok": False, "ringkas": "the procedure has not been derived yet"}
         for l in r["langkah"]:
             if (self.status.get(l["id"]) or {}).get("status") == "selesai":
                 continue
             if not l["siap"]:
                 return {"ok": False, "berhenti": l["id"],
-                        "ringkas": f"{l['nama']} memerlukan "
+                        "ringkas": f"{l['nama']} requires "
                                    + ", ".join(self.perkakas[a]["nama"] for a in l["alat_kurang"])}
             h = self.jalankan_langkah(l["id"])
             if not h["ok"]:
                 return {"ok": False, "berhenti": l["id"], "ringkas": h["ringkas"]}
-        return {"ok": True, "ringkas": "seluruh langkah selesai"}
+        return {"ok": True, "ringkas": "every step finished"}
 
-    # -------------------------------------------------------------- hasil
+    # ------------------------------------------------------------ results
     def korelasi(self) -> dict | None:
         p = self.hasil.get("korelasi")
         if p and Path(p).is_file():

@@ -1,9 +1,9 @@
-"""Penghubung ke mesin korelasi.
+"""Link to the correlation engine.
 
-Mesin korelasi adalah kode penelitian yang sudah ada (usb_forensics.py,
-tahap_b_adapter.py, tahap_d_korelasi.py). Alat ini tidak menyalin maupun
-mengubahnya: ia mencari foldernya, mengimpornya apa adanya, lalu memutuskan
-sendiri masukan mana yang tersedia untuk diberikan kepadanya.
+The correlation engine is the existing research code (usb_forensics.py,
+tahap_b_adapter.py, tahap_d_korelasi.py). This tool neither copies nor changes
+it: it locates the folder, imports it as it is, and decides for itself which of
+the available inputs to hand over.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def _cocok(p: Path) -> bool:
 
 
 def cari(petunjuk: str | None = None, mulai: Path | None = None) -> Path | None:
-    """Temukan folder mesin korelasi. petunjuk = jalur yang diatur pemeriksa."""
+    """Locate the correlation engine folder. petunjuk = a path set by the examiner."""
     calon: list[Path] = []
     if petunjuk:
         calon.append(Path(petunjuk).expanduser())
@@ -43,13 +43,14 @@ def cari(petunjuk: str | None = None, mulai: Path | None = None) -> Path | None:
 
 
 class Mesin:
-    """Pembungkus tipis. Modul diimpor sekali, lalu dipakai lewat atribut."""
+    """A thin wrapper. The modules are imported once, then used as attributes."""
 
     def __init__(self, folder: Path):
         self.folder = Path(folder).resolve()
         if not _cocok(self.folder):
             raise FileNotFoundError(
-                "Folder mesin korelasi tidak lengkap, perlu " + ", ".join(BERKAS_WAJIB))
+                "The correlation engine folder is incomplete, it needs "
+                + ", ".join(BERKAS_WAJIB))
         if str(self.folder) not in sys.path:
             sys.path.insert(0, str(self.folder))
         self.inti = importlib.import_module("usb_forensics")
@@ -58,7 +59,7 @@ class Mesin:
 
     @property
     def versi(self) -> str:
-        return getattr(self.inti, "__version__", "tanpa nomor versi")
+        return getattr(self.inti, "__version__", "no version number")
 
     def info(self) -> dict:
         return {"folder": str(self.folder),
@@ -68,9 +69,9 @@ class Mesin:
 def muat(petunjuk: str | None = None, mulai: Path | None = None) -> tuple[Mesin | None, str]:
     folder = cari(petunjuk, mulai)
     if folder is None:
-        return None, ("Folder mesin korelasi belum ditemukan. Tunjukkan folder yang memuat "
-                      + ", ".join(BERKAS_WAJIB) + " pada pengaturan.")
+        return None, ("Correlation engine folder not found. Point the settings at the "
+                      "folder holding " + ", ".join(BERKAS_WAJIB) + ".")
     try:
         return Mesin(folder), ""
     except Exception as e:                                   # noqa: BLE001
-        return None, f"Mesin korelasi ada di {folder} tetapi gagal dimuat: {e}"
+        return None, f"The correlation engine is at {folder} but failed to load: {e}"

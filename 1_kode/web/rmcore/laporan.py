@@ -1,7 +1,7 @@
-"""Laporan pemeriksaan: susunan datanya, dan versi PDF-nya.
+"""The examination report: its data, and its PDF form.
 
-Seluruh isi laporan dibaca dari kasus yang sedang diperiksa. Tidak ada angka
-atau kalimat temuan yang ditulis di sini.
+Everything in the report is read from the case being examined. No figure and no
+sentence of findings is written here.
 """
 from __future__ import annotations
 
@@ -12,9 +12,13 @@ from pathlib import Path
 from .pdf import Dokumen
 from .pindai import NAMA_ARTEFAK, ukuran_manusia
 
+STATUS = {"belum": "not run yet", "jalan": "running", "selesai": "done",
+          "gagal": "failed", "terputus": "interrupted", "terkunci": "cannot run yet"}
+PERAN = {"komputer": "computer", "media": "medium", "archive": "archive"}
+
 
 def susun(k) -> dict:
-    """k = Kasus. Mengembalikan laporan sebagai data, siap ditampilkan atau dicetak."""
+    """k = Kasus. Returns the report as data, ready to display or to print."""
     r = k.rencana()
     t = k.temuan()
     kr = k.kronologi()
@@ -23,25 +27,38 @@ def susun(k) -> dict:
 
     bukti = []
     for c in h.get("citra", []):
-        bukti.append({"nama": c["nama"], "peran": c.get("peran", ""),
+        bukti.append({"nama": c["nama"], "peran": PERAN.get(c.get("peran", ""), c.get("peran", "")),
                       "ket": c.get("det", ""), "ukuran": ukuran_manusia(c.get("ukuran", 0)),
                       "sha256": (k.hasil.get("hash") or {}).get(c["path"], "")})
     for a in h.get("arsip", []):
-        bukti.append({"nama": a["nama"], "peran": "arsip", "ket": a.get("det", ""),
+        bukti.append({"nama": a["nama"], "peran": "archive", "ket": a.get("det", ""),
                       "ukuran": ukuran_manusia(a.get("ukuran", 0)),
                       "sha256": (k.hasil.get("hash") or {}).get(a["path"], "")})
+    if not bukti:
+        # No image: the exhibits are the trace files that were fingerprinted.
+        sidik = k.hasil.get("hash") or {}
+        for p, v in h.get("artefak", {}).items():
+            for jalur, rel in zip(v.get("sumber_penuh", []), v.get("sumber", [])):
+                try:
+                    ukuran = ukuran_manusia(Path(jalur).stat().st_size)
+                except OSError:
+                    ukuran = ""
+                bukti.append({"nama": rel, "peran": "extracted trace",
+                              "ket": NAMA_ARTEFAK[p], "ukuran": ukuran,
+                              "sha256": sidik.get(jalur, "")})
     jejak_ada = [NAMA_ARTEFAK[p] for p, v in h.get("artefak", {}).items()
                  if v.get("status") == "ada"]
     jejak_tidak = [NAMA_ARTEFAK[p] for p, v in h.get("artefak", {}).items()
                    if v.get("status") != "ada"]
 
     return {
-        "judul": "Laporan pemeriksaan",
+        "judul": "Examination report",
         "kasus": k.kasus.name, "direktori": str(k.kasus), "keluaran": str(k.keluar),
         "dibuat": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
         "tujuan": (r or {}).get("nama", ""), "tanya": (r or {}).get("tanya", ""),
         "bukti": bukti, "jejak_ada": jejak_ada, "jejak_tidak": jejak_tidak,
-        "prosedur": [{"nomor": l["nomor"], "nama": l["nama"], "status": l.get("status", ""),
+        "prosedur": [{"nomor": l["nomor"], "nama": l["nama"],
+                      "status": STATUS.get(l.get("status", ""), l.get("status", "")),
                       "ringkas": l.get("ringkas", ""), "durasi": l.get("durasi", "")}
                      for l in (r or {}).get("langkah", [])],
         "gugur": (r or {}).get("gugur", []),
@@ -55,46 +72,46 @@ def susun(k) -> dict:
 
 
 def pdf(lap: dict) -> bytes:
-    d = Dokumen(f"Laporan pemeriksaan  {lap['kasus']}", lap["direktori"])
-    d.judul_besar("Laporan pemeriksaan")
-    d.paragraf(f"Dibuat {lap['dibuat']}", 9, abu=True)
+    d = Dokumen(f"Examination report  {lap['kasus']}", lap["direktori"])
+    d.judul_besar("Examination report")
+    d.paragraf(f"Created {lap['dibuat']}", 9, abu=True)
 
-    d.bagian("Tujuan dan ruang lingkup")
-    d.baris("Tujuan", lap["tujuan"] or "belum ditetapkan")
-    d.baris("Pertanyaan", lap["tanya"] or "-")
-    d.baris("Direktori kasus", lap["direktori"])
-    d.baris("Keluaran", lap["keluaran"])
+    d.bagian("Objective and scope")
+    d.baris("Objective", lap["tujuan"] or "not set")
+    d.baris("Question", lap["tanya"] or "-")
+    d.baris("Case directory", lap["direktori"])
+    d.baris("Output", lap["keluaran"])
 
-    d.bagian("Barang bukti yang diperiksa")
+    d.bagian("Exhibits examined")
     if not lap["bukti"]:
-        d.paragraf("Tidak ada barang bukti yang teridentifikasi.", abu=True)
+        d.paragraf("No exhibit was identified.", abu=True)
     for b in lap["bukti"]:
         d.baris(b["nama"], f"{b['peran']}, {b['ket']}")
         if b["sha256"]:
             d.baris("", "SHA-256 " + b["sha256"], 8.2)
-    d.baris("Jejak Windows", ", ".join(lap["jejak_ada"]) or "tidak ada")
+    d.baris("Windows traces", ", ".join(lap["jejak_ada"]) or "none")
     if lap["jejak_tidak"]:
-        d.baris("Tidak ditemukan", ", ".join(lap["jejak_tidak"]))
+        d.baris("Not found", ", ".join(lap["jejak_tidak"]))
 
-    d.bagian("Prosedur yang dijalankan")
+    d.bagian("Procedure carried out")
     for l in lap["prosedur"]:
         kanan = l["ringkas"] or l["status"]
         if l["durasi"]:
             kanan += f"  ({l['durasi']})"
-        d.baris(f"{l['nomor']:02d}  {l['nama']}", kanan)
+        d.baris(f"{l['nomor']:02d}  {l['nama']}", kanan, lebar_kiri=228)
     for g in lap["gugur"]:
-        d.baris("gugur  " + g["nama"], g["alasan"], 8.8)
+        d.baris("dropped  " + g["nama"], g["alasan"], 8.8, lebar_kiri=228)
 
     kr = lap["kronologi"]
     if kr.get("ada"):
-        d.bagian(f"Kronologi kejadian  {kr.get('tanggal') or ''}")
+        d.bagian(f"Event timeline  {kr.get('tanggal') or ''}")
         for e in kr["kejadian"]:
             d.kejadian(e["jam"], e["judul"], e["uraian"], e["ada"])
         d.paragraf(kr.get("catatan", ""), 8.6, abu=True)
 
     t = lap["temuan"]
     if t.get("ada"):
-        d.bagian(f"Kesimpulan per berkas  {t['jumlah']} berkas")
+        d.bagian(f"Conclusion per file  {t['jumlah']} files")
         for kunci, info in t["arah"].items():
             d.baris(info["t"], str(t["hitung"].get(kunci, 0)))
         d.y -= 6
@@ -105,39 +122,40 @@ def pdf(lap: dict) -> bytes:
         d.paragraf(t.get("catatan", ""), 8.6, abu=True)
 
     if lap["perangkat"]:
-        d.bagian("Pemetaan perangkat")
+        d.bagian("Device mapping")
         for p in lap["perangkat"]:
-            d.baris(p.get("image_id", ""), f"{p.get('image', '')}, nomor seri "
-                                           f"{p.get('serial_from_acquisition') or 'belum ditetapkan'}"
+            d.baris(p.get("image_id", ""), f"{p.get('image', '')}, serial number "
+                                           f"{p.get('serial_from_acquisition') or 'not set'}"
                                            f" ({p.get('acquisition_status', '')})")
 
     if lap["batas"]:
-        d.bagian("Batas kesimpulan")
+        d.bagian("Limits of the conclusion")
         for b in lap["batas"]:
             d.butir(f"{b['hal']}: {b['sebab']}", "-", 9)
 
-    d.bagian("Integritas")
+    d.bagian("Integrity")
     j = lap["integritas"]["jejak"]
-    d.baris("Rantai jejak", f"{j['entri']} entri SHA-256, "
-                            + ("berurut dan utuh" if j["utuh"] else f"putus di entri {j['rusak_di']}"))
-    d.baris("Barang bukti", "dibuka baca saja, seluruh keluaran ditulis ke direktori keluaran")
+    d.baris("Examination trail", f"{j['entri']} SHA-256 entries, "
+                                 + ("in order and unbroken" if j["utuh"]
+                                    else f"broken at entry {j['rusak_di']}"))
+    d.baris("Exhibits", "opened read only, all output written to the output directory")
     for p in lap["integritas"]["perkakas"]:
-        d.baris(p["nama"], p["jalur"] or "tidak terpasang", 8.8)
+        d.baris(p["nama"], p["jalur"] or "not installed", 8.8)
     m = lap["integritas"]["mesin"]
     if m:
-        d.baris("Mesin korelasi", m["folder"], 8.8)
+        d.baris("Correlation engine", m["folder"], 8.8)
     return d.byte()
 
 
 def simpan_pdf(k, lap: dict | None = None) -> Path:
     lap = lap or susun(k)
-    berkas = k.keluar / "hasil" / ("laporan_" + datetime.now().strftime("%Y%m%d_%H%M%S") + ".pdf")
+    berkas = k.keluar / "hasil" / ("report_" + datetime.now().strftime("%Y%m%d_%H%M%S") + ".pdf")
     berkas.parent.mkdir(parents=True, exist_ok=True)
     berkas.write_bytes(pdf(lap))
-    k.jejak.tambah("laporan", "menerbitkan laporan PDF", keluaran=[str(berkas)])
+    k.jejak.tambah("laporan", "published the PDF report", keluaran=[str(berkas)])
     return berkas
 
 
 def nama_unduh(k) -> str:
     aman = "".join(c if c.isalnum() or c in " -_." else "_" for c in k.kasus.name).strip()
-    return f"Laporan {aman or 'kasus'}.pdf".replace(os.sep, "_")
+    return f"Report {aman or 'case'}.pdf".replace(os.sep, "_")

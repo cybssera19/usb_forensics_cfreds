@@ -1,8 +1,8 @@
-# Hanya satu paket yang wajib untuk menjalankan antarmuka.
+# Only one package is required to run the interface.
 Flask>=3.0
 
-# Opsional, dipasang hanya bila langkah "Urai jejak Windows" diperlukan:
+# Optional, installed only when the "Extract Windows traces" step is needed:
 #   pip install dissect.target
-# Sleuth Kit (mmls, fls, tsk_recover) dan 7-Zip dipasang sebagai program,
-# bukan paket Python. Alat ini memeriksa keberadaannya sendiri dan
-# memberi tahu langkah mana yang belum bisa dijalankan.
+# Sleuth Kit (mmls, fls, tsk_recover) and 7-Zip are installed as programs, not
+# as Python packages. The tool checks for them itself and tells you which steps
+# cannot run yet.

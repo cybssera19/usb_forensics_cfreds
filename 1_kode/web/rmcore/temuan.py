@@ -1,40 +1,40 @@
-"""Penyajian hasil korelasi: temuan per berkas dan kronologi kejadian.
+"""Presenting the correlation result: per-file findings and the event timeline.
 
-Tidak ada temuan, waktu, atau jumlah yang ditulis di sini. Semuanya dibaca dari
-keluaran mesin korelasi atas bukti yang dimasukkan pemeriksa. Bila sebuah
-kejadian tidak punya artefak pendukung, kejadian itu dilaporkan tidak tersedia,
-bukan diisi dengan perkiraan.
+No finding, time, or count is written in this file. Everything is read from the
+correlation engine's output over the evidence the examiner supplied. When an
+event has no supporting artefact it is reported as unavailable rather than
+filled in with a guess.
 """
 from __future__ import annotations
 
 from datetime import datetime
 
-BULAN = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-         "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+BULAN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 ARAH = {
-    "pc_to_usb": {"t": "Disalin dari komputer", "m": "selesai", "w": "ok"},
-    "direction_unknown": {"t": "Tidak dapat ditentukan", "m": "belum", "w": "netral"},
-    "not_a_copy_created_on_media": {"t": "Dibuat di media", "m": "terputus", "w": "ingat"},
+    "pc_to_usb": {"t": "Copied from the computer", "m": "selesai", "w": "ok"},
+    "direction_unknown": {"t": "Cannot be determined", "m": "belum", "w": "netral"},
+    "not_a_copy_created_on_media": {"t": "Created on the medium", "m": "terputus", "w": "ingat"},
 }
 
-# Setiap kejadian hanya dapat ditegakkan oleh artefak tertentu. Peta ini dipakai
-# untuk menjelaskan mengapa sebuah kejadian tidak tersedia.
+# Each event can only be established by a particular artefact. This map is what
+# lets the tool explain why an event is unavailable.
 KEJADIAN = [
-    ("pc_ingest", "usn", "Berkas tercatat pertama kali di komputer",
-     "Entri pembuatan pada jurnal perubahan volume komputer"),
-    ("pc_rename", "usn", "Berkas diganti nama di komputer",
-     "Entri penggantian nama pada jurnal perubahan, isi berkas tidak berubah"),
-    ("device_connect", "setupapi", "Media terhubung ke komputer",
-     "Catatan pemasangan pertama perangkat"),
-    ("usb_copy", None, "Berkas lahir di media",
-     "Waktu buat pada metadata sistem berkas media"),
-    ("pc_delete", "usn", "Berkas dihapus di komputer",
-     "Entri penghapusan pada jurnal perubahan, salinan di media tetap ada"),
+    ("pc_ingest", "usn", "File first recorded on the computer",
+     "Creation entry in the change journal of the computer's volume"),
+    ("pc_rename", "usn", "File renamed on the computer",
+     "Rename entry in the change journal; the contents did not change"),
+    ("device_connect", "setupapi", "Medium connected to the computer",
+     "First device install record"),
+    ("usb_copy", None, "File born on the medium",
+     "Created time in the medium's file system metadata"),
+    ("pc_delete", "usn", "File deleted on the computer",
+     "Delete entry in the change journal; the copy on the medium remained"),
 ]
-NAMA_ARTEFAK = {"usn": "jurnal perubahan", "setupapi": "catatan pemasangan perangkat",
-                "lnk": "pintasan", "jumplist": "daftar lompat", "shellbag": "shellbag",
-                "registry": "registry perangkat"}
+NAMA_ARTEFAK = {"usn": "change journal", "setupapi": "device install record",
+                "lnk": "shortcuts", "jumplist": "jump lists", "shellbag": "shellbags",
+                "registry": "device registry"}
 
 
 def _waktu(iso: str | None) -> datetime | None:
@@ -47,7 +47,7 @@ def _waktu(iso: str | None) -> datetime | None:
 
 
 def _jam(d: datetime) -> str:
-    return d.strftime("%H.%M.%S")
+    return d.strftime("%H:%M:%S")
 
 
 def _tanggal(d: datetime) -> str:
@@ -56,61 +56,59 @@ def _tanggal(d: datetime) -> str:
 
 def _selang(interval) -> str:
     if not interval or len(interval) != 2:
-        return "tidak terbatas"
+        return "unbounded"
     a, b = _waktu(interval[0]), _waktu(interval[1])
     if not a or not b:
-        return "tidak terbatas"
+        return "unbounded"
     if a.date() == b.date():
-        return f"{_tanggal(a)} {_jam(a)} sampai {_jam(b)}"
-    return f"{_tanggal(a)} {_jam(a)} sampai {_tanggal(b)} {_jam(b)}"
+        return f"{_tanggal(a)} {_jam(a)} to {_jam(b)}"
+    return f"{_tanggal(a)} {_jam(a)} to {_tanggal(b)} {_jam(b)}"
 
 
 def _bukti(r: dict) -> list[str]:
-    """Alasan yang benar-benar tercatat pada record, bukan daftar baku."""
+    """Reasons actually recorded on the record, not a standard list."""
     b = []
     if r.get("pc_identity_status") == "pc_record_with_same_name_before_usb_creation":
         n = len(r.get("pc_candidates") or [])
-        b.append("Nama sama tercatat di komputer sebelum berkas lahir di media"
-                 + (f", {n} berkas sisi komputer cocok" if n > 1 else ""))
+        b.append("Same name recorded on the computer before the file was born on the medium"
+                 + (f", {n} computer-side files match" if n > 1 else ""))
     elif r.get("pc_identity_status") == "no_pc_record_found":
-        b.append("Tidak ada catatan sisi komputer untuk nama ini")
+        b.append("No computer-side record for this name")
     elif r.get("pc_identity_status") == "unknown_no_usb_time":
-        b.append("Waktu lahir di media tidak terbaca")
+        b.append("Birth time on the medium could not be read")
 
     pola = r.get("copy_pattern")
     if pola == "modified_before_created":
-        b.append("Pola waktu sistem berkas menunjukkan salinan")
+        b.append("File system times show the pattern of a copy")
     elif pola == "created_on_media":
-        b.append("Waktu ubah lebih tua dari waktu buat tidak terpenuhi, berkas lahir di media")
+        b.append("Modified is not older than created, so the file was born on this medium")
     elif pola == "unknown":
-        b.append("Waktu buat atau ubah tidak lengkap")
+        b.append("Created or modified time is incomplete")
 
     ds = r.get("device_status") or ""
+    milik = [x for x in ((r.get("device_evidence") or {}).get("image_links") or [])
+             if x.get("usb_file") == r.get("usb_path")]
     if ds == "connected_before_creation_and_image_linked":
-        milik = [x for x in ((r.get("device_evidence") or {}).get("image_links") or [])
-                 if x.get("usb_file") == r.get("usb_path")]
-        b.append("Perangkat terhubung sebelum berkas dibuat"
-                 + (", dan pintasan menunjuk berkas ini" if milik
-                    else ", dan media tertaut ke komputer lewat pintasan"))
+        b.append("Device was connected before the file was created"
+                 + (", and a shortcut points to this file" if milik
+                    else ", and the medium is linked to the computer by shortcuts"))
     elif ds == "connected_before_creation":
-        b.append("Perangkat terhubung sebelum berkas dibuat")
+        b.append("Device was connected before the file was created")
     elif ds == "image_linked_no_connection_record":
-        milik = [x for x in ((r.get("device_evidence") or {}).get("image_links") or [])
-                 if x.get("usb_file") == r.get("usb_path")]
         if milik:
-            b.append("Tautan pintasan menunjuk berkas ini di media"
-                     + (f", {len(milik)} tautan" if len(milik) > 1 else ""))
+            b.append("A shortcut points to this file on the medium"
+                     + (f", {len(milik)} links" if len(milik) > 1 else ""))
         else:
-            b.append("Media tertaut ke komputer lewat pintasan, tetapi tidak ke berkas ini")
+            b.append("The medium is linked to the computer by shortcuts, but not to this file")
     elif ds == "device_unresolved_no_acquisition_mapping":
-        b.append("Nomor seri media belum ditetapkan, perangkat tidak dapat diikat")
+        b.append("Serial number of the medium is not set, so the device cannot be bound")
     elif ds == "connected_but_usb_time_unknown":
-        b.append("Perangkat terhubung, tetapi waktu lahir di media tidak terbaca")
+        b.append("Device was connected, but the birth time on the medium could not be read")
 
     if r.get("time_lower_basis") == "device_connected":
-        b.append("Batas bawah waktu berasal dari saat perangkat terhubung")
+        b.append("Lower time bound comes from when the device was connected")
     elif r.get("time_lower_basis") == "pc_name_acquired":
-        b.append("Batas bawah waktu berasal dari saat nama berkas muncul di komputer")
+        b.append("Lower time bound comes from when the file name appeared on the computer")
     return b
 
 
@@ -133,9 +131,9 @@ def temuan(korelasi: dict | None, hasil_pindai: dict | None, tujuan: str | None)
         "ada": True, "baris": baris, "hitung": hitung, "arah": ARAH,
         "jumlah": len(baris),
         "perangkat": korelasi.get("device_mapping", []),
-        "catatan": ("Status tidak dapat ditentukan bukan berarti berkas tidak disalin. "
-                    "Artinya bukti yang tersedia tidak cukup untuk menegakkan arah, "
-                    "sehingga mesin menahan diri dari menyimpulkan."),
+        "catatan": ("A status of cannot be determined does not mean the file was not copied. "
+                    "It means the available evidence is not enough to establish direction, "
+                    "so the engine withholds a conclusion."),
     }
 
 
@@ -150,25 +148,26 @@ def kronologi(korelasi: dict | None, hasil_pindai: dict | None) -> dict:
         d = _waktu(waktu.get(kunci))
         if d:
             semua.append(d)
-        if d:
             alasan = ""
         elif perlu and artefak.get(perlu, {}).get("status") != "ada":
-            alasan = f"Tidak tersedia, {NAMA_ARTEFAK.get(perlu, perlu)} tidak ada pada direktori kasus"
+            alasan = (f"Unavailable, no {NAMA_ARTEFAK.get(perlu, perlu)} "
+                      "in the case directory")
         else:
-            alasan = "Tidak tersedia, tidak ada catatan yang menegakkan kejadian ini"
+            alasan = "Unavailable, no record establishes this event"
         kejadian.append({
             "kunci": kunci, "judul": judul, "uraian": uraian if d else alasan,
             "jam": _jam(d) if d else "", "iso": d.isoformat() if d else None,
             "tanggal": _tanggal(d) if d else "", "ada": bool(d),
-            "sumber": NAMA_ARTEFAK.get(perlu, "metadata sistem berkas") if d else "",
+            "sumber": NAMA_ARTEFAK.get(perlu, "file system metadata") if d else "",
         })
     semua.sort()
     tanggal = None
     if semua:
         awal, akhir = _tanggal(semua[0]), _tanggal(semua[-1])
-        tanggal = awal if awal == akhir else f"{awal} sampai {akhir}"
+        tanggal = awal if awal == akhir else f"{awal} to {akhir}"
     return {
         "ada": bool(semua), "kejadian": kejadian, "tanggal": tanggal,
         "tersusun": sum(1 for k in kejadian if k["ada"]), "jumlah": len(kejadian),
-        "catatan": "Waktu dalam UTC. Kejadian tanpa artefak pendukung tidak disajikan sebagai fakta.",
+        "catatan": ("Times are UTC. An event without a supporting artefact is not "
+                    "presented as fact."),
     }

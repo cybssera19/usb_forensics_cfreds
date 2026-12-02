@@ -1,0 +1,5 @@
+{
+  "_note": "Default examiner settings for this sample case. The NIST CFReDS Data Leakage machines ran on US Eastern time (UTC-4 in March 2015), so FAT times on the medium and setupapi.dev.log times are local to UTC-4. RM Forensic loads these when the case is first opened; they can be changed in the settings.",
+  "zona_media": -4,
+  "zona_komputer": -4
+}
