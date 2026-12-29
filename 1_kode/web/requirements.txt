@@ -1,8 +1,0 @@
-# Only one package is required to run the interface.
-Flask>=3.0
-
-# Optional, installed only when the "Extract Windows traces" step is needed:
-#   pip install dissect.target
-# Sleuth Kit (mmls, fls, tsk_recover) and 7-Zip are installed as programs, not
-# as Python packages. The tool checks for them itself and tells you which steps
-# cannot run yet.

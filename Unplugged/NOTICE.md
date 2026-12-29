@@ -2,13 +2,13 @@
 
 ## 1. Correlation engine (unmodified)
 
-Unplugged does not implement its own correlation logic. It locates and imports the existing research code as-is from `03_UPLOAD_GITHUB/1_kode/src`:
+Unplugged does not implement its own correlation logic. It bundles the existing research code unmodified in `src/` and imports it as-is:
 
 - `usb_forensics.py`
 - `tahap_b_adapter.py`
 - `tahap_d_korelasi.py`
 
-Unplugged neither copies nor changes these files; it imports them and uses them as attributes (see `rmcore/mesin.py`). They come from a separate starter / research package.
+Unplugged does not change these files; it bundles them unmodified in `src/` and imports them as attributes (see `rmcore/mesin.py`). They come from a separate starter / research package.
 
 **Before this repository is made public:** confirm that you are permitted to publish this code and decide its license. If that is unclear, keep the repository private or remove those files.
 

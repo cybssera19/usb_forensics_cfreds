@@ -24,7 +24,7 @@ A local web dashboard. Open a case folder, then work through four stages: Eviden
 |---|---|---|
 | Python 3 | **Required** | Must be on PATH. |
 | Flask >= 3.0 | **Required** | Installed automatically the first time you run the `.bat` (otherwise `pip install flask`). |
-| Correlation engine | **Required for correlation** | Research code in `1_kode/src` (`usb_forensics.py`, `tahap_b_adapter.py`, `tahap_d_korelasi.py`). Found automatically as long as the Unplugged folder stays in the repository, next to `1_kode/`. |
+| Correlation engine | **Required for correlation** | Research code bundled in `src/` (`usb_forensics.py`, `tahap_b_adapter.py`, `tahap_d_korelasi.py`). Detected automatically, no setup needed. |
 | Sleuth Kit | Optional | `mmls`, `fls`, `tsk_recover`. For reading partitions, exporting files, and file times. |
 | 7-Zip | Optional | `7z` / `7za` / `7zz`. For extracting archives. |
 | Dissect | Optional | `target-query` (`pip install dissect.target`). For extracting Windows traces. |
@@ -45,7 +45,7 @@ From a terminal instead:
 python app_v3.py --port 5058
 ```
 
-> The Unplugged folder must stay in the repository (next to `1_kode/`) so the correlation engine (`1_kode/src`) is detected automatically.
+> The correlation engine is bundled in `src/`, so Unplugged runs self-contained wherever you put the folder.
 
 ---
 
@@ -127,6 +127,7 @@ Unplugged\
     mentah.py   -> raw-volume reader (new in Ver 2)
     kasus.py, laporan.py, temuan.py, jejak.py, pdf.py
   ui_v3\                   -> interface (fonts & images, offline)
+  src\                     -> correlation engine (research code)
   kasus.json               -> list of recently opened cases
 ```
 

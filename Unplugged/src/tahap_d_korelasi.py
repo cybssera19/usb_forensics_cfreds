@@ -30,6 +30,7 @@ from pathlib import Path, PureWindowsPath
 from usb_forensics import read_records, utc, validate, write_json
 
 FAT_TOL = timedelta(seconds=2)  # ketelitian waktu FAT
+FLS_TOL = timedelta(seconds=1)  # fls membulatkan waktu dibuat ke bawah, ke detik utuh
 
 
 def ev(row):
@@ -50,7 +51,7 @@ def correlate(records, device_map, pc_id="PC"):
     connect = defaultdict(list)
     for k, v in refs.items():
         if k.startswith("device:"):
-            connect[k[len("device:"):]] += [r for r in v if r["group"] == "setupapi"]
+            connect[k[len("device:"):]] += [r for r in v if r["group"] in ("setupapi", "evtx")]
     links = [r for k, v in refs.items() if k.startswith("path:") for r in v
              if r["time_semantic"] == "target_created_as_recorded_in_link"]
 
@@ -102,7 +103,7 @@ def correlate(records, device_map, pc_id="PC"):
             for seg, rows in usn_by_seg.items():
                 named = [r for r in rows if r["name"].lower() == name
                          and ("RENAME_NEW_NAME" in r["reason"] or "FILE_CREATE" in r["reason"])
-                         and utc(r["time"]) <= born]
+                         and utc(r["time"]) < born + FLS_TOL]
                 if not named:
                     continue
                 deleted_before = [r for r in rows if "FILE_DELETE" in r["reason"]

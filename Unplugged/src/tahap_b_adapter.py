@@ -162,7 +162,7 @@ def adapt_links(path, names, group):
 
 
 # ---------------------------------------------------------------- setupapi
-DEVICE = re.compile(r">>>\s+\[Device Install \(Hardware initiated\) - (USBSTOR\\[^\]]+)\]")
+DEVICE = re.compile(r">>>\s+\[Device Install \(Hardware initiated\) - (?:SWD\\WPDBUSENUM\\_\?\?_)?(USBSTOR[\\#][^\]]+)\]")
 START = re.compile(r">>>\s+Section start (\d{4})/(\d\d)/(\d\d) (\d\d):(\d\d):(\d\d)\.(\d+)")
 
 
@@ -180,8 +180,8 @@ def adapt_setupapi(path, offset_hours):
         y, mo, d, h, mi, se, frac = s.groups()
         t = datetime(int(y), int(mo), int(d), int(h), int(mi), int(se),
                      int(frac[:3]) * 1000, tzinfo=tz)
-        parts = m.group(1).split("\\")
-        serial = parts[-1].split("&")[0]
+        parts = re.split(r"[\\#]", m.group(1))
+        serial = parts[2].split("&")[0]
         desc = dict(p.split("_", 1) for p in parts[1].split("&") if "_" in p)
         rid = "setupapi:line" + str(i + 1)
         rows.append({

@@ -37,3 +37,17 @@ _rm_out/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Daftar kasus terakhir alat web (berisi jalur lokal di laptop)
+1_kode/web/kasus.json
+
+# Daftar kasus terakhir Unplugged (berisi jalur lokal di laptop)
+Unplugged/kasus.json
+Unplugged/__pycache__/
+Unplugged/rmcore/__pycache__/
+
+# Kode riset lama: tetap di laptop, tapi tidak ikut ke GitHub.
+# (2_artefak_web dipertahankan: contoh artefak yang diperiksa Unplugged.)
+/1_kode/
+/README.md
+/NOTICE.md
