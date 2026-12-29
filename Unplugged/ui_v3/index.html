@@ -1,0 +1,1882 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unplugged</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1220'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%234F9BFF' stroke-width='2.2'/%3E%3Cpath d='M16 10v6l4 2.5' fill='none' stroke='%234F9BFF' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+/* Theme before first paint, so the page never flashes. Separate origin (port 5058) keeps this apart from the old versions. */
+(function(){ var t=null; try{ t=localStorage.getItem('rm_tema'); }catch(e){}
+  if(!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t); })();
+</script>
+<style>
+/* ===== Bundled fonts, see assets/fonts for licenses. Nothing is fetched from the internet. ===== */
+@font-face{font-family:"Unbounded";font-weight:200 800;font-display:swap;src:url(/assets/fonts/unbounded.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:300 800;font-display:swap;src:url(/assets/fonts/hanken-grotesk.woff2) format("woff2")}
+
+/* =====================================================================
+   ChronoTrace, redesign v3. Navy ground, electric-blue light, one warm
+   accent used sparingly. Light and dark. No monospace: data uses the sans
+   with tabular figures. Every text colour is checked for >=4.5:1 on its bg.
+   ===================================================================== */
+:root, [data-theme="light"]{
+  --bg:#EAEFF7; --bg2:#F4F7FC;
+  --shell:#FFFFFF; --card:#FFFFFF; --card2:#F4F7FC; --inset:#EEF2F9; --inset2:#E3EAF4;
+  --line:#DCE4F0; --line2:#C7D2E4;
+  --ink:#0B1220; --ink2:#44536E; --ink3:#6B7A95;
+  --rail:#0C2452; --rail-ink:#A9C0E6; --rail-on:#FFFFFF;
+  --pri:#2563EB; --pri2:#4F9BFF; --pri-ink:#FFFFFF; --pri-txt:#1D4ED8; --pri-soft:#E2ECFE; --pri-vivid:#2F6BF0;
+  --accent:#B4530A; --accent-txt:#B4530A; --accent-soft:#FBE7D2; --accent-vivid:#D9740F;
+  --ok:#0F7A54; --ok-fill:#13A06E; --ok-soft:#D6F0E6;
+  --bad:#B4322B; --bad-fill:#DB4A41; --bad-soft:#FADFDD;
+  --warn:#8A5A00; --warn-fill:#D99A1C; --warn-soft:#F7ECD3;
+  --run:#1E5FB0; --run-fill:#3B82F6; --run-soft:#DDE9FB;
+  --idle:#8392AC;
+  --violet:#6A4BC4; --violet-soft:#E7E1FA;
+  --glow:#4F9BFF;
+  --shadow:0 1px 2px rgba(16,32,64,.05),0 14px 36px -16px rgba(16,32,64,.22);
+  --shadow-lg:0 40px 90px -28px rgba(16,32,64,.4);
+  --sans:"Hanken Grotesk","Segoe UI",system-ui,-apple-system,sans-serif;
+  --head:"Unbounded","Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+  --headtight:-.04em;
+  --grad:linear-gradient(120deg,#2563EB 0%,#4F9BFF 60%,#63B3FF 100%);
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#060B16; --bg2:#0A1120;
+  --shell:#0A1120; --card:#0F1829; --card2:#111C30; --inset:#132038; --inset2:#1B2B47;
+  --line:#1E2E49; --line2:#2A3D5E;
+  --ink:#EAF1FB; --ink2:#AFBFDA; --ink3:#7E90B2;
+  --rail:#070C18; --rail-ink:#A6BAD9; --rail-on:#FFFFFF;
+  --pri:#4F9BFF; --pri2:#63B3FF; --pri-ink:#04122B; --pri-txt:#8FC0FF; --pri-soft:#14294A; --pri-vivid:#5AA3FF;
+  --accent:#F6A94C; --accent-txt:#FBC178; --accent-soft:#3A2A14; --accent-vivid:#FBB868;
+  --ok:#5FD6AC; --ok-fill:#2FB488; --ok-soft:#113128;
+  --bad:#FF9A90; --bad-fill:#E2584E; --bad-soft:#36191A;
+  --warn:#F3C470; --warn-fill:#D99A1C; --warn-soft:#352A14;
+  --run:#8BBEFF; --run-fill:#4F9BFF; --run-soft:#122844;
+  --idle:#74859F;
+  --violet:#B7A4F2; --violet-soft:#241C3F;
+  --glow:#4F9BFF;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.7);
+  --shadow-lg:0 40px 90px -24px rgba(0,0,0,.85);
+  --grad:linear-gradient(120deg,#1B50B8 0%,#3B82F6 55%,#63B3FF 100%);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:14.5px/1.55 var(--sans);color:var(--ink);overflow:hidden;background:var(--bg);-webkit-font-smoothing:antialiased;
+  font-variant-ligatures:none}
+.tnum,.num,.path,.kn,.dur,.mono{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:disabled{cursor:not-allowed;opacity:.45}
+input{font:inherit;color:inherit}
+a{color:var(--pri-txt)}
+:focus-visible{outline:2.5px solid var(--pri);outline-offset:2px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg{flex:none}
+/* sprite icons: the stroke/fill live on the host svg so the <use> clone inherits them */
+svg:has(> use){fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:-.02em}
+
+/* ------------------------------------------------------------- app shell */
+.frame{height:100%;padding:16px;display:flex}
+.app{flex:1;display:flex;border-radius:26px;overflow:hidden;background:var(--shell);box-shadow:var(--shadow-lg);
+  border:1px solid var(--line)}
+.rail{width:80px;flex:none;background:var(--rail);display:flex;flex-direction:column;align-items:center;
+  padding:20px 0 16px;gap:6px;position:relative}
+.rail::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120px 240px at 50% 8%,rgba(79,155,255,.16),transparent 70%)}
+.logobtn{display:grid;place-items:center;width:46px;height:46px;margin-bottom:14px;border-radius:14px;
+  font:800 25px var(--head);letter-spacing:-.02em;color:var(--pri2);background:transparent;position:relative;z-index:1;transition:background .16s}
+.logobtn:hover{background:var(--rail-hover,rgba(120,170,255,.12))}
+.rbtn{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;color:var(--rail-ink);position:relative;
+  transition:background .16s,color .16s;z-index:1}
+.rbtn:hover{background:rgba(255,255,255,.07);color:#fff}
+.rbtn.on{color:#fff;background:linear-gradient(180deg,rgba(79,155,255,.28),rgba(79,155,255,.12));
+  box-shadow:inset 0 0 0 1px rgba(79,155,255,.5),0 0 20px -2px rgba(79,155,255,.5)}
+.rbtn.on::before{content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:4px;height:22px;border-radius:0 4px 4px 0;background:var(--pri2)}
+.rbtn .tip{position:absolute;left:58px;top:50%;transform:translateY(-50%);background:var(--rail);color:#fff;font-size:12px;font-weight:600;
+  padding:7px 11px;border-radius:9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:40;
+  box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.08)}
+.rbtn:hover .tip,.rbtn:focus-visible .tip{opacity:1}
+.rbtn .dotn{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--accent-vivid);border:2px solid var(--rail)}
+.rbtn .lkb{position:absolute;right:5px;bottom:5px;width:16px;height:16px;border-radius:6px;display:grid;place-items:center;background:var(--rail);color:var(--ink3);box-shadow:inset 0 0 0 1px var(--line2)}
+.rbtn.lock{opacity:.5;cursor:not-allowed}.rbtn.on.lock{opacity:1}
+.rail .grow{flex:1}
+.rsep{width:30px;height:1px;background:rgba(255,255,255,.1);margin:6px 0}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;isolation:isolate}
+.main-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
+.main-bg::before{content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(900px 360px at 72% -6%,rgba(79,155,255,.14),transparent 70%),
+    radial-gradient(700px 300px at 8% 0%,rgba(37,99,235,.10),transparent 72%)}
+.main-bg::after{content:"";position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.5),transparent 60%);mask-image:linear-gradient(180deg,rgba(0,0,0,.5),transparent 60%)}
+
+.top{display:flex;align-items:center;gap:14px;padding:20px 30px 6px;flex-wrap:wrap;row-gap:12px}
+.brand{font-family:var(--head);font-size:23px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+.brand .bt{color:var(--pri)}
+.casepill{display:inline-flex;align-items:center;gap:8px;padding:8px 15px 8px 11px;border-radius:999px;background:var(--card);
+  border:1px solid var(--line);font-weight:600;font-size:13px;max-width:260px;box-shadow:var(--shadow)}
+.casepill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.casepill svg{color:var(--pri)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{display:inline-flex;align-items:center;gap:9px;padding:9px 16px 9px 10px;border-radius:999px;background:var(--card);
+  border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--ink2);box-shadow:var(--shadow);white-space:nowrap}
+.tab:hover{color:var(--ink);border-color:var(--line2)}
+.tab .n{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--inset2);color:var(--ink2)}
+.tab.done .n{background:var(--ok-soft);color:var(--ok)}
+.tab.on{background:var(--pri);color:var(--pri-ink);border-color:transparent;box-shadow:0 10px 22px -10px rgba(37,99,235,.65)}
+.tab.on .n{background:rgba(0,0,0,.22);color:#fff}
+.tab.lock{opacity:.55;cursor:not-allowed}.tab.on.lock{opacity:1}
+.tab.lock .n{background:var(--inset2);color:var(--ink3)}
+.sp{flex:1}
+.trail{display:inline-flex;align-items:center;gap:6px;padding:8px 13px 8px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.trail.ok{background:var(--ok-soft);color:var(--ok)} .trail.bad{background:var(--bad-soft);color:var(--bad)}
+.ibtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink2);box-shadow:var(--shadow);position:relative}
+.ibtn:hover{color:var(--ink);border-color:var(--line2)}
+.ibtn.on{background:var(--pri-soft);color:var(--pri-txt);border-color:transparent}
+.ibtn .dotn{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accent-vivid);border:2px solid var(--card)}
+
+#view{flex:1;overflow:auto;padding:14px 30px 32px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+#view::-webkit-scrollbar{width:10px;height:10px}
+#view::-webkit-scrollbar-thumb{background:var(--line2);border-radius:999px;border:3px solid transparent;background-clip:content-box}
+.page{display:flex;flex-direction:column;gap:22px;max-width:1520px;animation:rise .4s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;row-gap:10px}
+.ph h1{margin:0;font-size:30px;line-height:1.12}
+.ph .sub{color:var(--ink3);font-size:14px;font-weight:500;padding-bottom:4px}
+.ph .cnt{align-self:center;font:600 12px var(--sans);font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:999px;background:var(--inset2);color:var(--ink2)}
+.ph .acts{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+
+/* ------------------------------------------------------------ pieces */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);position:relative}
+[data-theme="dark"] .card{border-color:rgba(130,170,230,.07);box-shadow:0 1px 2px rgba(0,0,0,.28),0 12px 32px -22px rgba(0,0,0,.6)}
+.pad{padding:20px 22px}
+.ch{display:flex;align-items:center;gap:11px;padding:18px 22px 6px;flex-wrap:wrap}
+.ch h2{margin:0;font-size:17px}
+.ch .meta{margin-left:auto;color:var(--ink3);font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.ch .ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--pri-soft);color:var(--pri-txt)}
+.ch .ico.o{background:var(--accent-soft);color:var(--accent-txt)}
+.ch .ico.g{background:var(--ok-soft);color:var(--ok)}
+.cdesc{color:var(--ink3);font-size:13px;padding:0 22px 8px;margin:0}
+.grid{display:grid;gap:22px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));align-items:stretch}
+.dgrid{display:grid;gap:22px;align-items:start;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr)}
+.dcol{display:flex;flex-direction:column;gap:22px;min-width:0}
+@media (max-width:1100px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.prosgrid{display:flex;flex-direction:column;gap:22px}
+.plan.plan2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px;padding:4px 16px 12px}
+.plan.plan2 .pstep{border-top:1px solid var(--line)}
+.plan.plan2 .pstep:nth-child(1),.plan.plan2 .pstep:nth-child(2){border-top:0}
+.plan.plan2 .dropped{grid-column:1/-1;border-top:1px solid var(--line);margin-top:2px}
+@media (max-width:720px){.plan.plan2{grid-template-columns:1fr}.plan.plan2 .pstep:nth-child(2){border-top:1px solid var(--line)}}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 19px 11px 15px;border-radius:13px;
+  font-size:13.5px;font-weight:600;white-space:nowrap;text-decoration:none;transition:filter .15s,transform .05s,background .15s;line-height:1.2}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.pri{background:var(--pri);color:var(--pri-ink);box-shadow:0 12px 26px -12px rgba(37,99,235,.75)}
+.btn.pri:hover:not(:disabled){filter:brightness(1.07)}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line2)}
+.btn.sec:hover:not(:disabled){background:var(--inset)}
+.btn.ghost{background:var(--inset);color:var(--ink)}
+.btn.ghost:hover:not(:disabled){background:var(--inset2)}
+.btn.lite{background:#fff;color:#0B1220}
+.btn.lite:hover{background:#eef2fb}
+.btn.sm{padding:8px 14px 8px 11px;font-size:12.5px;border-radius:11px}
+.btn.block{width:100%}
+a.btn:visited{color:inherit}a.btn.pri:visited{color:var(--pri-ink)}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-ok{background:var(--ok-soft);color:var(--ok)} .b-bad{background:var(--bad-soft);color:var(--bad)}
+.b-warn{background:var(--warn-soft);color:var(--warn)} .b-run{background:var(--run-soft);color:var(--run)}
+.b-pri{background:var(--pri-soft);color:var(--pri-txt)} .b-idle{background:var(--inset2);color:var(--ink2)}
+.b-acc{background:var(--accent-soft);color:var(--accent-txt)} .b-vio{background:var(--violet-soft);color:var(--violet)}
+.muted{color:var(--ink3)}
+.path{font-size:12.5px;line-height:1.5;color:var(--ink3);overflow-wrap:anywhere;letter-spacing:.01em}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* status marks */
+.mk{display:inline-grid;place-items:center;flex:none}
+.st-selesai{color:var(--ok-fill)} .st-gagal{color:var(--bad-fill)} .st-jalan{color:var(--run-fill)}
+.st-terputus{color:var(--warn-fill)} .st-terkunci{color:var(--idle)} .st-belum{color:var(--idle)}
+.spin{animation:spin 1s linear infinite;transform-origin:50% 50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* list rows */
+.rows{padding:6px 10px 12px}
+.r{display:flex;align-items:center;gap:14px;padding:12px}
+.r+.r{border-top:1px solid var(--line)}
+.r .k{width:200px;flex:none;font-weight:600;overflow-wrap:anywhere}
+.r .v{flex:1;min-width:0}
+.r .v .d{color:var(--ink3);font-size:12.5px;margin-top:2px;line-height:1.5}
+.r.top{align-items:flex-start}
+
+/* inputs */
+.in{background:var(--inset);border:1.5px solid var(--line2);border-radius:12px;padding:10px 13px;color:var(--ink);
+  font:500 13.5px var(--sans);font-variant-numeric:tabular-nums;outline:none;transition:border-color .15s,background .15s}
+.in:hover{border-color:var(--ink3)}
+.in:focus{border-color:var(--pri);background:var(--card)}
+.in::placeholder{color:var(--ink3);opacity:1}
+.in.num{width:96px;text-align:center}
+.in.txt{width:min(300px,100%)}
+
+/* ===================================================== HERO (one standout) */
+.hero{position:relative;border-radius:24px;overflow:hidden;color:#EAF1FB;isolation:isolate;
+  border:1px solid rgba(120,170,255,.22);box-shadow:0 30px 70px -30px rgba(10,20,45,.8)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(6,11,22,.92) 0%,rgba(6,11,22,.72) 42%,rgba(6,11,22,.28) 100%),
+             radial-gradient(120% 120% at 100% 0%,rgba(79,155,255,.22),transparent 55%)}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:28px;align-items:center;padding:40px 34px}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pri2)}
+.hero h1,.hero .h1hero{margin:14px 0 8px;font-family:var(--head);font-size:clamp(30px,3.4vw,42px);line-height:1.05;font-weight:600;letter-spacing:-.02em;color:#fff;overflow-wrap:anywhere}
+.hero .hp{color:#BFD2F0;font-size:14px;max-width:580px}
+.hero .goal{margin-top:14px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:#fff;
+  background:rgba(79,155,255,.16);border:1px solid rgba(120,170,255,.3);padding:7px 14px;border-radius:999px}
+.hero .goal svg{color:var(--pri2)}
+.glass{background:rgba(10,18,36,.52);border:1px solid rgba(140,185,255,.22);border-radius:18px;padding:18px 20px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.next{display:flex;flex-direction:column;gap:11px}
+.next .eyebrow{color:var(--pri2)}
+.next b{font-size:17px;font-family:var(--head);font-weight:600;color:#fff}
+.next p{margin:0;color:#BFD2F0;font-size:13.5px;line-height:1.55}
+.phase{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.phase span{display:inline-flex;align-items:center;gap:7px;padding:6px 13px 6px 9px;border-radius:999px;font-size:12.5px;font-weight:600;
+  background:rgba(140,185,255,.12);color:#CFE0FA;border:1px solid rgba(140,185,255,.16)}
+.phase span.done{background:rgba(47,180,136,.16);color:#8CE6C4;border-color:transparent}
+.phase span.on{background:#fff;color:#0B1220;border-color:transparent;box-shadow:0 0 0 3px rgba(79,155,255,.35)}
+.phase span .mk svg{width:13px;height:13px}
+
+/* KPI tiles (quiet) */
+.kpi{display:flex;gap:14px;align-items:center;padding:18px 20px}
+.kpi .ki{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--inset);color:var(--ink2)}
+.kpi .ki.p{background:var(--pri-soft);color:var(--pri-txt)} .kpi .ki.o{background:var(--accent-soft);color:var(--accent-txt)}
+.kpi .ki.g{background:var(--ok-soft);color:var(--ok)} .kpi .ki.b{background:var(--run-soft);color:var(--run)}
+.kpi .ki.r{background:var(--bad-soft);color:var(--bad)}
+.kpi .kn{font-size:27px;font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .kn small{font-size:14px;color:var(--ink3);font-weight:600;margin-left:3px}
+.kpi .kl{color:var(--ink2);font-size:12.5px;font-weight:500;line-height:1.4;margin-top:2px}
+
+/* progress */
+.bar{height:8px;border-radius:999px;background:var(--inset2);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:var(--grad);transition:width .4s}
+.bar.indet>i{width:34%;animation:slide 1.3s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+
+/* rings / charts */
+.ringwrap{display:flex;align-items:center;gap:18px;padding:18px 22px}
+.ring{position:relative;flex:none;display:grid;place-items:center}
+.ring .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .rc b{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.ring .rc span{font-size:12px;color:var(--ink3);font-weight:600;margin-top:4px}
+.tlchart{padding:6px 22px 4px}.tlchart svg{width:100%;height:auto;display:block}
+
+/* recent cases list */
+.caselist{padding:6px 10px 10px}
+.caserow{display:grid;grid-template-columns:42px minmax(140px,.9fr) minmax(0,2fr) auto 20px;align-items:center;gap:16px;width:100%;
+  text-align:left;padding:13px 12px;border-radius:14px;color:var(--ink)}
+.caserow+.caserow{border-top:1px solid var(--line)}
+.caserow:hover{background:var(--inset)}
+.caserow .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--pri-soft);color:var(--pri-txt)}
+.caserow .nm{font-family:var(--head);font-weight:600;font-size:15px;min-width:0}
+.caserow .path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.caserow.gone{opacity:.8}.caserow.gone .ic{background:var(--bad-soft);color:var(--bad)}
+.caserow svg.chev{color:var(--ink3)}
+@media (max-width:900px){.caserow{grid-template-columns:42px minmax(0,1fr) 20px}.caserow .path,.caserow .badge{grid-column:2/3}}
+
+/* empty states */
+.empty{padding:44px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.empty .eic{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;background:var(--pri-soft);color:var(--pri-txt)}
+.empty .eic.warn{background:var(--warn-soft);color:var(--warn)}.empty .eic.lock{background:var(--inset2);color:var(--ink3)}
+.empty h2{margin:0;font-size:20px}
+.empty p{margin:0;color:var(--ink2);max-width:540px;line-height:1.6}
+.empty .checks{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;text-align:left}
+.empty .checks li{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.empty .checks li.no{color:var(--ink2);font-weight:500}
+
+/* step cards on the empty dashboard */
+.stepc{display:flex;gap:16px;align-items:center;padding:20px}
+.stepc .fn{flex:0 0 52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--grad);
+  color:#fff;font:700 20px var(--head);box-shadow:0 10px 24px -10px rgba(37,99,235,.7)}
+.stepc .sk{font:600 11px var(--sans);letter-spacing:.14em;color:var(--ink3);text-transform:uppercase}
+.stepc b{display:block;font:600 16px var(--head);margin:2px 0 3px}
+.stepc p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+
+/* output dir */
+.fold{display:flex;flex-direction:column}
+.fold .ftab{align-self:flex-start;margin-left:22px;padding:9px 18px 7px;border-radius:13px 13px 0 0;background:var(--card);
+  border:1px solid var(--line);border-bottom:0;color:var(--pri-txt);font:600 12px var(--sans);letter-spacing:.06em}
+.fold>.card{border-top-left-radius:20px}
+.outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:12px;padding:4px 22px 20px}
+.outs>div{border-radius:13px;padding:13px;background:var(--inset);border:1px solid var(--line)}
+.outs b{display:block;font:500 12.5px var(--sans);margin-top:7px;color:var(--ink);overflow-wrap:anywhere}
+.outs small{display:block;font-size:12px;margin-top:2px;color:var(--ink3);font-variant-numeric:tabular-nums}
+
+/* modal */
+.scrim{position:fixed;inset:0;z-index:70;background:rgba(6,11,22,.62);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.modal{width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:24px;background:var(--card);
+  border:1px solid var(--line);box-shadow:var(--shadow-lg);padding:24px;display:flex;flex-direction:column;gap:16px}
+.mh{display:flex;align-items:center;gap:12px}
+.mh h2{margin:0;font-size:20px;flex:1}
+.field{display:flex;flex-direction:column;gap:7px;font-weight:600;font-size:13px;color:var(--ink2)}
+.field .in{width:100%}
+.flist{border:1px solid var(--line);border-radius:16px;max-height:300px;overflow:auto;padding:6px}
+.fitem{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;width:100%;text-align:left;font-weight:500}
+.fitem:hover{background:var(--inset)}.fitem svg{color:var(--pri)}
+.mf{display:flex;justify-content:flex-end;gap:10px}
+
+/* toast */
+.toast{position:fixed;right:26px;bottom:26px;z-index:90;max-width:min(440px,calc(100vw - 56px));padding:14px 18px;border-radius:16px;
+  background:var(--ink);color:var(--bg);font-weight:500;font-size:13.5px;line-height:1.5;box-shadow:var(--shadow-lg);
+  opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s,visibility 0s .25s;visibility:hidden;pointer-events:none;display:flex;gap:10px;align-items:flex-start}
+.toast.show{opacity:1;transform:none;visibility:visible;transition:opacity .25s,transform .25s}
+
+/* ------------------------------------------------------------ responsive */
+@media (max-width:1050px){.hero-in{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .frame{padding:0}.app{border-radius:0;border:0}
+  .rail{width:64px}.rbtn{width:44px;height:44px}
+  .top{padding:14px 16px 4px}#view{padding:12px 16px 24px}
+  .hero-in{padding:28px 20px}
+  .ph h1{font-size:25px}
+  .r{flex-wrap:wrap}.r .k{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.page{animation:none}.spin,.bar.indet>i{animation:none}}
+
+/* ======================================================== LANDING (long scroll) */
+.ld{position:fixed;inset:0;z-index:60;overflow-y:auto;overflow-x:hidden;background:#05080F;color:#EAF1FB;font:15px/1.6 var(--sans)}
+.ld[hidden]{display:none}
+.ld button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.ld :focus-visible{outline:2px solid var(--pri2);outline-offset:3px;border-radius:10px}
+.ld .bt{color:var(--pri2)}
+.ld-wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.vis{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* top nav */
+.ld-nav{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:14px;
+  padding:18px 34px;transition:background .3s,backdrop-filter .3s,border-color .3s;border-bottom:1px solid transparent}
+.ld-nav.stuck{background:rgba(5,8,15,.8);backdrop-filter:blur(14px);border-color:rgba(140,185,255,.14)}
+.ld-nav .lb{display:flex;align-items:center;gap:0;font:700 20px var(--head);color:#fff}
+.ld-nav .lmark{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#fff;box-shadow:0 8px 20px -6px rgba(37,99,235,.7)}
+.ld-nav .sp{flex:1}
+.ld-nav .lk{font-size:14px;font-weight:600;color:#AFC2E2;padding:8px 10px;border-radius:10px}
+.ld-nav .lk:hover{color:#fff}
+.ld-nav .cnt{min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;display:inline-grid;place-items:center;font:700 11px var(--sans);font-variant-numeric:tabular-nums;background:var(--pri);color:#fff;margin-left:6px}
+.ld-cta-sm{font-weight:600!important;padding:9px 16px!important;border-radius:11px;color:#04122B!important;background:#EAF1FB!important}
+.ld-cta-sm:hover{background:#fff!important}
+@media (max-width:860px){.ld-nav .lk.hidesm{display:none}}
+@media (max-width:620px){.ld-nav{padding:14px 18px;gap:10px}.ld-nav .lb{font-size:17px}.ld-nav .lk{display:none}.ld-nav .lmark{width:30px;height:30px}}
+
+/* hero */
+.ld-hero{position:relative;z-index:1;isolation:isolate;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 0 90px}
+.ld-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
+.ld-in>section,.ld-in>header,.ld-in>footer{position:relative;z-index:1}
+.ld-hero::before{content:"";position:absolute;inset:-12% 0;z-index:-1;pointer-events:none;
+  background:radial-gradient(62% 52% at 50% 46%,rgba(5,8,15,.5),transparent 74%)}
+.ld-in::after{content:"";position:fixed;left:0;right:0;bottom:0;height:34vh;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(5,8,15,.65))}
+.ld-eyebrow{display:inline-flex;align-items:center;gap:9px;align-self:flex-start;font:600 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--pri2);background:rgba(79,155,255,.1);border:1px solid rgba(120,170,255,.28);padding:8px 14px;border-radius:999px;margin-bottom:26px}
+.ld-h1{margin:0;font-family:var(--head);font-weight:600;font-size:clamp(44px,7vw,88px);line-height:.98;letter-spacing:-.035em;color:#fff;max-width:14ch}
+.ld-h1 .em{background:linear-gradient(108deg,#8E7BFF 0%,#3B82F6 46%,#63C2FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ld-sub{margin:26px 0 0;max-width:560px;font-size:17px;line-height:1.6;color:#B7C8E6}
+.ld-acts{margin-top:38px;display:flex;gap:14px;flex-wrap:wrap}
+.ld-primary{display:inline-flex;align-items:center;gap:10px;font:600 16px var(--sans)!important;padding:16px 26px!important;border-radius:14px;color:#fff!important;
+  background:var(--grad)!important;box-shadow:0 0 0 1px rgba(140,185,255,.35),0 18px 40px -14px rgba(37,99,235,.8);transition:transform .15s,box-shadow .15s}
+.ld-primary:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(140,185,255,.5),0 22px 50px -14px rgba(37,99,235,.9)}
+.ld-ghost{display:inline-flex;align-items:center;gap:10px;font:600 16px var(--sans)!important;padding:16px 24px!important;border-radius:14px;
+  color:#EAF1FB!important;border:1px solid rgba(140,185,255,.3)!important}
+.ld-ghost:hover{border-color:var(--pri2)!important;background:rgba(79,155,255,.08)!important}
+.ld-cap{margin-top:20px;display:inline-flex;align-items:center;gap:9px;font-size:13px;color:#8EA3C6}
+.ld-cap .dot{width:7px;height:7px;border-radius:50%;background:var(--ok-fill);box-shadow:0 0 10px var(--ok-fill)}
+.ld-scroll{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:#7E90B2;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.ld-scroll i{width:22px;height:34px;border-radius:12px;border:1.5px solid rgba(140,185,255,.4);position:relative}
+.ld-scroll i::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:6px;border-radius:2px;background:var(--pri2);transform:translateX(-50%);animation:sdot 1.6s ease-in-out infinite}
+@keyframes sdot{0%,100%{opacity:.3;transform:translate(-50%,0)}50%{opacity:1;transform:translate(-50%,8px)}}
+
+/* reads strip */
+.ld-reads{padding:70px 0 10px}
+.ld-small{font:600 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--pri2);text-align:center}
+.ld-chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+.ld-chip{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;color:#C6D6F0;
+  background:rgba(16,24,41,.7);border:1px solid rgba(140,185,255,.14)}
+.ld-chip svg{color:var(--pri2)}
+
+/* features */
+.ld-feat{padding:110px 0 30px}
+.ld-feat .lead{max-width:760px}
+.ld-feat h2{margin:0;font-family:var(--head);font-weight:600;font-size:clamp(32px,4.4vw,52px);line-height:1.04;letter-spacing:-.03em;color:#fff}
+.ld-feat .lead p{margin:18px 0 0;font-size:17px;color:#B7C8E6;max-width:620px}
+.ld-cards{margin-top:54px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
+.fcard{position:relative;padding:22px 20px;border-radius:20px;background:transparent;border:0;overflow:visible;transition:transform .3s}
+.fcard:hover{transform:translateY(-3px)}
+.fcard .fn{font:600 14px var(--sans);font-variant-numeric:tabular-nums;color:var(--pri2);letter-spacing:.1em}
+.fcard .fi{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;margin:16px 0 18px;
+  background:rgba(79,155,255,.12);color:var(--pri2);box-shadow:inset 0 0 0 1px rgba(120,170,255,.28)}
+.fcard h3{margin:0 0 8px;font-family:var(--head);font-weight:600;font-size:20px;color:#fff}
+.fcard p{margin:0;font-size:14px;line-height:1.6;color:#AFC2E2}
+
+/* your past work */
+.ld-past{padding:110px 0 40px}
+.ld-pasthead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.ld-pasthead h2{margin:0;font-family:var(--head);font-weight:600;font-size:clamp(30px,4vw,46px);letter-spacing:-.03em;color:#fff}
+.ld-pasthead .sp{flex:1}
+.ld-cases{margin-top:36px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px}
+.ld-case{display:flex;flex-direction:column;gap:14px;text-align:left;padding:22px;border-radius:18px;
+  background:rgba(16,24,41,.72);border:1px solid rgba(140,185,255,.14);transition:transform .25s,border-color .25s}
+.ld-case:hover{transform:translateY(-2px);border-color:rgba(120,170,255,.4)}
+.ld-case .top{display:flex;align-items:center;gap:12px;padding:0}
+.ld-case .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(79,155,255,.14);color:var(--pri2)}
+.ld-case.gone .ic{background:var(--bad-soft);color:var(--bad)}
+.ld-case .nm{font:600 16px var(--head);color:#fff;min-width:0}
+.ld-case .pth{font-size:12.5px;color:#8EA3C6;overflow-wrap:anywhere;min-height:1.4em}
+.ld-empty{margin-top:34px;padding:50px 28px;border-radius:20px;text-align:center;border:1px dashed rgba(140,185,255,.25);
+  background:rgba(16,24,41,.5);display:flex;flex-direction:column;align-items:center;gap:14px}
+.ld-empty .ic{width:66px;height:66px;border-radius:20px;display:grid;place-items:center;background:rgba(79,155,255,.12);color:var(--pri2)}
+.ld-empty p{margin:0;color:#B7C8E6;max-width:460px}
+
+/* footer */
+.ld-foot{margin-top:90px;border-top:1px solid rgba(140,185,255,.12);padding:32px 0 48px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.ld-foot .lb{display:flex;align-items:center;gap:0;font:700 17px var(--head);color:#fff}
+.ld-foot .sp{flex:1}
+.ld-foot .note{font-size:13px;color:#8EA3C6}
+.ld-foot .links{display:flex;gap:20px}
+.ld-foot .links button{font-size:14px;color:#C6D6F0}
+.ld-foot .links button:hover{color:var(--pri2)}
+/* ===================== v3.1: Unbounded display + centered landing + fixes ===================== */
+/* Unbounded is a wide display face: pull tracking in, keep display weight at 500 */
+h1,.ld-h1,.hero h1,.ph h1,.ld-feat h2,.ld-pasthead h2{font-weight:500;letter-spacing:var(--headtight)}
+h2,h3{letter-spacing:-.025em}
+.brand{font-weight:600;letter-spacing:-.02em}
+.ch h2,.sec-h h2{font-weight:500}
+.ld-h1{font-size:clamp(38px,6vw,74px);max-width:16ch}
+.ld-feat h2,.ld-pasthead h2{font-size:clamp(26px,3.4vw,40px)}
+
+/* ---- centered landing ---- */
+.ld-center{display:flex;flex-direction:column;align-items:center;text-align:center}
+.ld-hero .ld-wrap{align-items:center;text-align:center}
+.ld-hero .ld-eyebrow{align-self:center}
+.ld-sub{margin-left:auto;margin-right:auto}
+.ld-acts{justify-content:center}
+.ld-cap{justify-content:center}
+.ld-reads{text-align:center}
+.ld-reads .ld-chips{justify-content:center}
+.ld-feat .lead{margin:0 auto;max-width:640px}
+.ld-feat .lead .lead-p{margin:14px auto 0;max-width:560px}
+.ld-feat .lead h2{margin-top:6px}
+.ld-pasthead{display:flex;flex-direction:column;align-items:center;text-align:center}
+.ld-pastwrap{margin-top:40px}
+
+/* small kicker above section titles */
+.ld-small{font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--pri2);opacity:.9}
+
+/* feature cards: centered, number as a quiet corner marker (not a boxed label) */
+.fcard{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:30px}
+.fcard .fi{margin:0 auto 6px}
+.fcard .fn{position:absolute;top:16px;right:20px;margin:0;font:500 13px var(--head);letter-spacing:0;color:var(--pri2);opacity:.45}
+.fcard h3{margin:2px 0 0}
+.fcard p{max-width:34ch;margin-left:auto;margin-right:auto}
+
+/* past-work cards: restore the panel the generic `.ld button` reset stripped, and center them */
+.ld .ld-case{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:26px 22px;border-radius:20px;
+  background:linear-gradient(180deg,rgba(23,34,56,.78),rgba(14,21,36,.78));border:1px solid rgba(140,185,255,.16);
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.ld .ld-case:hover{transform:translateY(-3px);border-color:rgba(120,170,255,.45);box-shadow:0 18px 40px -24px rgba(10,30,70,.9)}
+.ld-case .ic{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;background:rgba(79,155,255,.16);color:var(--pri2)}
+.ld-case.gone .ic{background:rgba(255,120,120,.14);color:#ff9b9b}
+.ld-case .nm{font:500 16px var(--head);letter-spacing:-.02em;color:#fff;max-width:100%}
+.ld-case .pth{font:400 11.5px var(--sans);color:#8ea3c6;line-height:1.5;overflow-wrap:anywhere;max-width:100%}
+.ld-case .badge{align-self:center}
+.ld-empty{text-align:center;margin:0 auto;max-width:460px}
+
+/* ===================== v3.1 dashboard: varied, less boxed ===================== */
+/* KPI as one divided strip of bare numbers, not four cards */
+.kstrip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+[data-theme="dark"] .kstrip{border-color:rgba(130,170,230,.07);box-shadow:0 1px 2px rgba(0,0,0,.28),0 12px 32px -22px rgba(0,0,0,.6)}
+[data-theme="dark"] .kcell{border-left-color:rgba(130,170,230,.07)}
+.kcell{padding:22px 26px;border-left:1px solid var(--line)}
+.kcell:first-child{border-left:0}
+.kv{font:600 33px var(--sans);letter-spacing:-.025em;color:var(--ink);line-height:1}
+.kv small{font-size:17px;color:var(--ink3);font-weight:600}
+.kl{margin-top:9px;font-size:12.5px;color:var(--ink2);line-height:1.4}
+@media (max-width:820px){.kstrip{grid-template-columns:repeat(2,1fr)}.kcell:nth-child(3){border-left:0}.kcell:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* how-it-works as a connected flow, not three identical boxes */
+.howflow{display:flex;align-items:stretch;gap:6px}
+.hstep{flex:1;position:relative;padding:24px 22px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.hstep .hn{font:500 13px var(--head);color:var(--pri2);opacity:.6}
+.hstep .hi{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--pri-soft);color:var(--pri2);margin:12px 0 14px}
+.hstep b{display:block;font-size:17px;letter-spacing:-.01em}
+.hstep p{margin:7px 0 0;font-size:13px;color:var(--ink2);line-height:1.5}
+.harrow{align-self:center;color:var(--ink3);flex:0 0 auto}
+@media (max-width:820px){.howflow{flex-direction:column}.harrow{transform:rotate(90deg)}}
+
+/* donut + legend */
+.donutwrap{display:flex;align-items:center;gap:32px;padding:20px 26px 26px;flex-wrap:wrap}
+.donut{position:relative;flex:0 0 auto}
+.donut .dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut .dc b{font:600 32px var(--sans);letter-spacing:-.02em;color:var(--ink);line-height:1}
+.donut .dc span{font-size:12px;color:var(--ink3)}
+.legend{flex:1;min-width:210px;display:flex;flex-direction:column}
+.lg{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.lg:last-child{border-bottom:0}
+.lgd{width:11px;height:11px;border-radius:4px;flex:0 0 auto}
+.lgt{flex:1;font-size:13.5px;color:var(--ink);font-weight:500;line-height:1.3}
+.lgn{font-size:15px;color:var(--ink);font-weight:600}
+.lgp{width:44px;text-align:right;font-size:12.5px;color:var(--ink3)}
+
+/* chronology rail */
+.krail{padding:8px 26px 22px}
+.kev{display:flex;gap:14px;padding:11px 0;position:relative}
+.kev:not(:last-child)::before{content:"";position:absolute;left:11px;top:31px;bottom:-11px;width:2px;background:var(--line2)}
+.kdot{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;z-index:1;background:var(--pri-soft);color:var(--pri2);border:1px solid var(--line2)}
+.kev.off .kdot{background:var(--inset);color:var(--ink3)}
+.kb{flex:1;min-width:0}
+.kh{display:flex;align-items:baseline;gap:10px}
+.kh b{font-size:14px;font-weight:600;color:var(--ink)}
+.kev.off .kh b{color:var(--ink3);font-weight:500}
+.kt{margin-left:auto;font-size:12.5px;color:var(--pri2);font-weight:600;flex:0 0 auto}
+.ku{margin-top:3px;font-size:12px;color:var(--ink2);line-height:1.45}
+.kev.off .ku{color:var(--ink3);font-style:italic}
+
+/* procedure step list + output head */
+.steplist{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.stepi{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13px;font-weight:600;color:var(--ink2)}
+.stepi .ell.on{color:var(--ink)}
+.outhead{padding:4px 22px 14px}
+.outhead .path2{font:500 13px var(--sans);color:var(--ink);overflow-wrap:anywhere}
+
+/* light mode: keep the hero band in the blue family, not a sudden near-black block */
+[data-theme="light"] .hero{border-color:rgba(37,99,235,.34);box-shadow:0 26px 60px -30px rgba(21,70,150,.6)}
+[data-theme="light"] .hero::before{
+  background:linear-gradient(90deg,#0E3C80 0%,#1551A8 46%,rgba(37,99,235,.44) 100%),
+             radial-gradient(130% 130% at 100% 0%,rgba(130,185,255,.34),transparent 55%)}
+[data-theme="light"] .hero .hp{color:#D6E4FB}
+[data-theme="light"] .glass{background:rgba(9,32,74,.42);border-color:rgba(150,190,255,.3)}
+[data-theme="light"] .next .eyebrow{color:#AFD0FF}
+[data-theme="light"] .hero .eyebrow{color:#AFD0FF}
+
+/* flat output list (not boxed cards) */
+.outlist{display:flex;flex-direction:column;padding-bottom:8px}
+.outrow{display:flex;align-items:center;gap:12px;padding:11px 22px;border-top:1px solid var(--line);font-size:13px}
+.outrow:first-child{border-top:0}
+.outrow>svg{color:var(--ink3);flex:0 0 auto}
+.outrow .onm{flex:1;min-width:0;color:var(--ink);font-weight:500}
+.outrow .osz{color:var(--ink3);font-size:12px;flex:0 0 auto}
+
+/* ---- "Reads the evidence" marquee: one line, auto-scroll right to left ---- */
+.ld-reads{padding:64px 0 24px;text-align:center}
+.ld-reads .ld-small{margin:0 0 22px}
+.ld-marquee{overflow:hidden;width:100%;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.ld-track{display:flex;align-items:center;width:max-content;animation:ldmarq 42s linear infinite}
+.ld-marquee:hover .ld-track{animation-play-state:paused}
+.ld-track .ld-chip{flex:0 0 auto;margin-right:14px}
+@keyframes ldmarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){
+  .ld-track{animation:none;flex-wrap:wrap;justify-content:center;width:auto;max-width:1000px;margin:0 auto;row-gap:12px}
+}
+
+/* ================= evidence / examination / findings / report components ================= */
+.pageend{display:flex;justify-content:flex-end;margin-top:4px}
+.r .k{flex:0 0 150px;color:var(--ink3);font-weight:600;font-size:12.5px;padding-top:2px}
+.r .v{flex:1;min-width:0}
+.r .v>b{font-size:14px;color:var(--ink);font-weight:600}
+.r .d{color:var(--ink3);font-size:12.5px;line-height:1.5;margin-top:3px}
+.ch .ico.b{background:var(--pri-soft);color:var(--pri-txt)}
+
+/* role toggle */
+.segm{display:inline-flex;background:var(--inset);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;flex:0 0 auto}
+.seg{padding:7px 14px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.seg.on{background:var(--card);color:var(--pri-txt);box-shadow:var(--shadow)}
+.seg:not(.on):hover{color:var(--ink)}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;padding:6px 22px 20px}
+.tiles.two{grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+.tile{background:var(--inset);border:0;border-radius:16px;padding:15px 16px;display:flex;flex-direction:column;gap:7px}
+.tile.on{background:var(--pri-soft);border-color:transparent}
+[data-theme="dark"] .tile.on{background:rgba(79,155,255,.1);border-color:rgba(79,155,255,.24)}
+.tile .tt{display:flex;align-items:center;gap:9px;font-size:13.5px}
+.tile .tt b{font-weight:600;color:var(--ink)}
+.tile .td{font-size:12px;color:var(--ink2);line-height:1.45}
+.tile .td.path{color:var(--ink3)}
+.tile.stat{gap:10px}
+.tile.stat .tval{font:600 15px var(--sans);color:var(--ink);line-height:1.3}
+.tile.stat:not(.on) .tval{color:var(--ink3);font-weight:500}
+
+/* objective picker */
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:12px;padding:6px 22px 20px}
+.goalc{text-align:left;display:flex;flex-direction:column;gap:8px;padding:17px 18px;border-radius:16px;background:var(--inset);border:1.5px solid var(--line);transition:border-color .2s,background .2s}
+.goalc:not(:disabled):hover{border-color:var(--line2)}
+.goalc.on{border-color:var(--pri);background:var(--pri-soft)}
+[data-theme="dark"] .goalc.on{background:rgba(79,155,255,.1)}
+.goalc:disabled{opacity:.6;cursor:not-allowed}
+.goalc .gh{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)}
+.goalc .gh b{font-weight:600}
+.goalc .radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);flex:0 0 auto}
+.goalc.on .radio{border-color:var(--pri);background:radial-gradient(circle at 50% 50%, var(--pri) 0 5px, transparent 6px)}
+.goalc .gq{font-size:13px;color:var(--ink2);line-height:1.5}
+.goalc .gk{font-size:12px;color:var(--bad);font-weight:600;line-height:1.5}
+
+/* access statement */
+.access{display:flex;align-items:center;gap:18px;padding:20px 24px}
+.access .ai{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--pri-soft);color:var(--pri-txt);flex:0 0 auto}
+.access .at{flex:1;min-width:0}
+.access .at b{font-size:15px;font-family:var(--head);font-weight:500;letter-spacing:-.01em}
+.access .at p{margin:6px 0 0;color:var(--ink2);font-size:13px;line-height:1.55}
+.access .btn,.access>.badge{flex:0 0 auto}
+@media (max-width:640px){.access{flex-wrap:wrap}}
+
+/* plan + report step list */
+.plan{display:flex;flex-direction:column;padding:4px 12px 12px}
+.pstep{display:flex;align-items:center;gap:12px;padding:11px 10px;border-top:1px solid var(--line)}
+.plan .pstep:first-child{border-top:0}
+.pno{font:600 13px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink3);flex:0 0 auto;width:22px;text-align:center}
+.pnm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pnm b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.pnm span{font-size:12px;color:var(--ink3);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pstep .dur{font-size:12px;color:var(--ink3);flex:0 0 auto}
+.pstep .badge{flex:0 0 auto}
+.dropped{padding:4px 12px 10px}
+.dropped summary{cursor:pointer;font-weight:600;color:var(--ink2);font-size:13px;padding:8px 0}
+.dropbody{display:flex;flex-direction:column;gap:7px;padding:4px 0 6px;font-size:13px}
+.dropbody b{color:var(--ink)}
+
+/* examination step rows */
+.esteps{display:flex;flex-direction:column;padding:6px 10px 12px}
+.estep{display:flex;align-items:center;gap:12px;padding:12px 13px;border-top:1px solid var(--line);text-align:left;border-radius:12px;transition:background .15s}
+.esteps .estep:first-child{border-top:0}
+.estep:hover{background:var(--inset)}
+.estep.sel{background:var(--pri-soft)}
+[data-theme="dark"] .estep.sel{background:rgba(79,155,255,.12)}
+.estep.dim{opacity:.62}
+.estep .chev{color:var(--ink3);flex:0 0 auto}
+.estep .dur{font-size:12px;color:var(--ink3);flex:0 0 auto;min-width:36px;text-align:right}
+.estepbar{width:120px;flex:0 0 auto}
+
+/* examination two-column + drawer */
+.examtwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,.86fr);gap:20px;align-items:start}
+.rcol{position:sticky;top:0}
+.drawer{display:flex;flex-direction:column;gap:13px;padding:20px}
+.drawer.float{position:fixed;right:18px;top:18px;bottom:18px;width:min(440px,92vw);z-index:60;overflow:auto;box-shadow:var(--shadow-lg)}
+.drawer .dh{display:flex;align-items:center;gap:11px}
+.drawer .dh h2{margin:0;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deflist{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px}
+.deflist dt{color:var(--ink3);font-size:12px;font-weight:600}
+.deflist dd{margin:0;font-size:13px;color:var(--ink);line-height:1.5}
+.logh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:var(--ink2)}
+.runlog{margin:0;background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:12px/1.55 var(--sans);
+  color:var(--ink);max-height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.need{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink2);font-size:13px;font-weight:600}
+.scrimd{position:fixed;inset:0;background:rgba(4,8,18,.5);z-index:55}
+@media (max-width:1250px){.examtwo{grid-template-columns:minmax(0,1fr)}.rcol{position:static}}
+
+/* findings: donut legend (clickable) */
+.flgs{gap:2px}
+.flg{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;text-align:left;border:1.5px solid transparent;transition:background .15s,border-color .15s}
+.flg:hover{background:var(--inset)}
+.flg.on{background:var(--pri-soft);border-color:var(--pri)}
+[data-theme="dark"] .flg.on{background:rgba(79,155,255,.12)}
+.fli{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto}
+.flt{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13.5px;font-weight:600;color:var(--ink)}
+.flt small{font-weight:500;font-size:11.5px;color:var(--ink3)}
+.fln{font:600 16px var(--sans);color:var(--ink);flex:0 0 auto}
+
+/* findings: file list */
+.fbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:4px 22px 14px}
+.fchips{display:flex;gap:7px;flex-wrap:wrap}
+.fchip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--inset);border:1px solid var(--line)}
+.fchip i{width:9px;height:9px;border-radius:3px}
+.fchip b{color:var(--ink);font-variant-numeric:tabular-nums}
+.fchip.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri-txt)}
+[data-theme="dark"] .fchip.on{background:rgba(79,155,255,.12)}
+.fsearch{display:flex;align-items:center;gap:8px;margin-left:auto;background:var(--inset);border:1.5px solid var(--line2);border-radius:12px;padding:8px 13px;color:var(--ink3)}
+.fsearch:focus-within{border-color:var(--pri);background:var(--card)}
+.fsearch input{border:0;background:none;outline:none;font-size:13.5px;color:var(--ink);width:180px}
+.files{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.fcount{padding:10px 22px;font-size:12.5px;color:var(--ink3);background:var(--inset);font-weight:600}
+.fr{display:flex;align-items:center;gap:14px;padding:12px 22px;border-top:1px solid var(--line)}
+.files .fr:first-child{border-top:0}
+.fm{flex:1;min-width:0}
+.ffn{font-size:13.5px;font-weight:600;color:var(--ink)}
+.fev{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.fev span{font-size:11.5px;color:var(--ink3);background:var(--inset);border-radius:6px;padding:2px 7px}
+.fv{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto;text-align:right}
+.fv small{font-size:11px;color:var(--ink3)}
+.sha{font-size:11px;color:var(--ink3);margin-top:3px;overflow-wrap:anywhere}
+
+/* notes */
+.notes{display:flex;flex-direction:column;gap:10px;padding:6px 22px 18px}
+.note{display:flex;gap:11px;align-items:flex-start;font-size:13px;color:var(--ink2);line-height:1.55}
+.note>svg{color:var(--warn);flex:0 0 auto;margin-top:1px}
+.note b{color:var(--ink)}
+
+/* stepper */
+.stepper{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.stepper button{width:34px;height:38px;border-radius:10px;background:var(--inset);border:1px solid var(--line2);font-size:18px;color:var(--ink);display:grid;place-items:center}
+.stepper button:hover{background:var(--inset2)}
+.stepper .in.num{height:38px}
+
+/* timeline lollipop chart */
+.tlchart{padding:14px 20px 2px}
+.tlchart svg{width:100%;height:auto;display:block}
+
+/* report summary band + sha chip */
+.repsum{display:flex;align-items:center;gap:30px;padding:14px 26px;flex-wrap:wrap}
+.repd{flex:0 0 auto}
+.repstats{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));min-width:260px}
+.repstats .kcell{border-left:1px solid var(--line);padding:8px 24px}
+.repstats .kcell:first-child{border-left:0;padding-left:0}
+[data-theme="dark"] .repstats .kcell{border-left-color:rgba(130,170,230,.1)}
+.shachip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;
+  background:var(--inset);color:var(--ink3);border:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.shachip svg{color:var(--ok-fill,#43c08a)}
+
+/* horizontal bar chart */
+.bars{display:flex;flex-direction:column;gap:13px;padding:8px 22px 18px}
+.barrow{display:grid;grid-template-columns:minmax(108px,160px) 1fr auto;align-items:center;gap:14px}
+.barrow.dim{opacity:.5}
+.barlab{display:flex;align-items:center;gap:9px;min-width:0}
+.barlab .bi{color:var(--pri2);flex:0 0 auto;display:grid;place-items:center}
+.barlab .bl{font-size:13px;font-weight:600;color:var(--ink)}
+.bartrack{height:13px;border-radius:7px;background:var(--inset2);overflow:hidden}
+.barfill{display:block;height:100%;border-radius:7px;background:var(--pri);transition:width .55s cubic-bezier(.2,.7,.2,1)}
+.barval{font:600 14px var(--sans);color:var(--ink);min-width:34px;text-align:right}
+/* evidence traces: coverage ring + bars */
+.tracegraf{display:flex;align-items:center;gap:28px;padding:16px 22px;flex-wrap:wrap}
+.covring{flex:0 0 auto}
+.tracebars{flex:1;min-width:300px}
+.tracebars .bars{padding:0}
+
+/* findings: device mapping as a full-width horizontal panel */
+.devmaps{display:flex;flex-direction:column;gap:12px;padding:8px 22px 18px}
+.devmap{display:flex;align-items:center;gap:26px;flex-wrap:wrap;background:var(--inset);border-radius:16px;padding:16px 22px}
+.devhead{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.devhead .devic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--pri-soft);color:var(--pri-txt);flex:0 0 auto}
+.devhead .devt b{font:600 16px var(--head);letter-spacing:-.01em;color:var(--ink);display:block}
+.devhead .devt span{font-size:12px;color:var(--ink3)}
+.devfacts{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 0;min-width:240px}
+.df{display:flex;flex-direction:column;gap:3px;padding:2px 20px;border-left:1px solid var(--line)}
+.df:first-child{border-left:0;padding-left:0}
+[data-theme="dark"] .df{border-left-color:rgba(130,170,230,.1)}
+.dfl{font-size:11.5px;color:var(--ink3);font-weight:600}
+.dfv{font-size:14px;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+
+/* examination: segmented step-progress */
+.segbar{display:flex;gap:4px}
+.segbar .sg{flex:1;height:9px;border-radius:5px;background:var(--inset2)}
+.segbar .sg.selesai{background:var(--ok-fill,#43c08a)}
+.segbar .sg.jalan{background:var(--pri)}
+.segbar .sg.gagal{background:var(--bad)}
+.segbar .sg.terputus{background:var(--warn)}
+</style>
+</head>
+<body>
+
+<!-- landing overlay, filled by JS -->
+<div class="ld" id="landing" hidden></div>
+
+<div class="frame">
+  <div class="app">
+    <nav class="rail" aria-label="Main">
+      <button class="logobtn" id="r-mulai" data-go="mulai" title="Unplugged home" aria-label="Unplugged home">U</button>
+      <button class="rbtn" id="r-dasbor" data-go="dasbor" aria-label="Dashboard"><svg width="22" height="22"><use href="#i-home"/></svg><span class="tip">Dashboard</span></button>
+      <button class="rbtn" id="r-persiapan" data-go="persiapan" aria-label="Evidence"><svg width="22" height="22"><use href="#i-search"/></svg><span class="tip">Evidence</span></button>
+      <button class="rbtn" id="r-jalankan" data-go="jalankan" aria-label="Examination"><svg width="22" height="22"><use href="#i-list"/></svg><span class="tip">Examination</span></button>
+      <button class="rbtn" id="r-hasil" data-go="hasil" aria-label="Findings"><svg width="22" height="22"><use href="#i-pie"/></svg><span class="tip">Findings</span></button>
+      <button class="rbtn" id="r-laporan" data-go="laporan" aria-label="Report"><svg width="22" height="22"><use href="#i-doc"/></svg><span class="tip">Report</span></button>
+      <span class="grow"></span>
+      <button class="rbtn" id="r-tema" data-act="tema" aria-label="Toggle theme"></button>
+    </nav>
+    <main class="main">
+      <div class="main-bg" id="main-bg"></div>
+      <header class="top" id="top"></header>
+      <div id="view" tabindex="-1"></div>
+    </main>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal"></div>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 19h14"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1.5 5M20 5v6h-6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-chain" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 1 0-2l2.2-2.2a4 4 0 0 1 5.7 5.7l-1 1"/><path d="M14 11a4 4 0 0 1 0 2l-2.2 2.2a4 4 0 0 1-5.7-5.7l1-1"/></symbol>
+<symbol id="i-pie" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14 3.5A9 9 0 0 1 20.5 10H14z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+<symbol id="i-playall" viewBox="0 0 24 24"><path d="M5 5l8 7-8 7z"/><path d="M15 5v14"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.4"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-.7z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6h.01"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.4h.01"/></symbol>
+<symbol id="i-usb" viewBox="0 0 24 24"><path d="M11 3h2v3h-2z"/><path d="M9 9h6l-1 9h-4z"/><path d="M12 18v3"/></symbol>
+<symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2.2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M4.6 7l1.9 1.1M17.5 15.9l1.9 1.1M4.6 17l1.9-1.1M17.5 8.1l1.9-1.1"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M6 9h14M4 15h14M10 4l-2 16M18 4l-2 16"/></symbol>
+<symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.2 2.4c-.8.3-1.2.9-1.2 1.6M12 16.4h.01"/></symbol>
+<symbol id="i-classic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16M8 9v10"/></symbol>
+</g>
+<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+<symbol id="m-selesai" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M8 12l2.8 2.8L16 9"/></symbol>
+<symbol id="m-gagal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="m-jalan" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9" stroke-width="2.3"/></symbol>
+<symbol id="m-terputus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M10 9v6M14 9v6"/></symbol>
+<symbol id="m-terkunci" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="8" rx="2"/><path d="M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11"/></symbol>
+<symbol id="m-belum" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" stroke-dasharray="3 3.5"/></symbol>
+</g>
+</defs></svg>
+
+<script>
+/* =====================================================================
+   ChronoTrace redesign (ui_v3). Same server API as ui/ and ui_v2; same
+   features and the same page-lock rules. Only the presentation is new.
+   No conclusion, count, time or interval is computed here. Everything is
+   read from the API. The original interfaces stay at /lama and on port 5057.
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABEL = {belum:'Not run yet', jalan:'Running', selesai:'Done', gagal:'Failed',
+               terputus:'Interrupted', terkunci:'Cannot run yet'};
+const ic = (id,s=18) => `<svg width="${s}" height="${s}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const mk = (st,s=20) => `<span class="mk st-${esc(st)}" title="${esc(LABEL[st]||st)}"><svg width="${s}" height="${s}" role="img" aria-label="${esc(LABEL[st]||st)}" ${st==='jalan'?'class="spin"':''}><use href="#m-${esc(st)}"/></svg></span>`;
+const jml = (n, satu, banyak) => `${n} ${n===1?satu:(banyak||satu+'s')}`;
+const simpanLokal = (k,v) => { try{ localStorage.setItem(k,v); }catch(e){} };
+const bacaLokal = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+
+function toast(html){
+  const t = $('#toast'); t.innerHTML = html; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 4200);
+}
+async function panggil(metode, jalur, isi){
+  const o = {method:metode, headers:{}};
+  if(isi !== undefined){ o.headers['content-type']='application/json'; o.body=JSON.stringify(isi); }
+  let r;
+  try { r = await fetch(jalur, o); }
+  catch(e){ S.galat = 'The local server cannot be reached. Start it with jalankan_v3.bat (or python app_v3.py), then reload this page.';
+            render(); throw e; }
+  if(S.galat){ S.galat = null; }
+  const t = await r.text();
+  let d = null; try { d = t ? JSON.parse(t) : null; } catch(e){ d = {error:t.slice(0,300)}; }
+  if(!r.ok){ const pesan = (d && d.error) || ('Error '+r.status); toast(esc(pesan)); throw new Error(pesan); }
+  return d;
+}
+const api = { get:j=>panggil('GET',j), post:(j,b)=>panggil('POST',j,b===undefined?{}:b) };
+
+/* -------------------------------------------------------------- state */
+const S = { page:'dasbor', k:null, daftar:[], perkakas:{}, mesin:{}, bekerja:false,
+            temuan:null, kronologi:null, laporan:null, sel:null, selTutup:false, log:'',
+            saring:null, cari:'', telusur:null, galat:null, tujuanPilihan:[],
+            notif: bacaLokal('rm_notif')==='1', tadiBekerja:false, keluaran:null };
+const HAL = ['dasbor','persiapan','jalankan','hasil','laporan'];
+const TAHAP = [['persiapan','Evidence'],['jalankan','Examination'],['hasil','Findings'],['laporan','Report']];
+
+/* Each stage opens only when the one before it is complete. Re-running a step,
+   changing a setting or Start over closes the later stages again. */
+const TERKUNCI = ['jalankan','hasil','laporan'];
+const evidenceSiap = () => !!(S.k && S.k.pindai && S.k.tujuan && S.k.izin);
+const examSiap = () => evidenceSiap() && semuaSelesai();
+const SYARAT = { jalankan: () => evidenceSiap(), hasil: () => examSiap(), laporan: () => examSiap() };
+const terkunci = p => TERKUNCI.includes(p) && !(SYARAT[p] && SYARAT[p]());
+const pesanKunci = p => p==='jalankan' ? 'Locked until Evidence is complete: scan, pick an objective, then approve access.'
+  : !evidenceSiap() ? 'Locked until Evidence is complete, then the examination has run.'
+  : p==='hasil' ? 'Locked until the examination has run: every step must finish.'
+  : 'Locked until the findings are drawn: run the examination to the end.';
+
+const hp = location.hash.slice(1); if(HAL.includes(hp)) S.page = hp;
+const mulaiDiLanding = !HAL.includes(hp);
+function go(p){ if(p==='mulai'){ bukaLanding(true); return; } tutupLanding(true);
+  if(terkunci(p) && S.k){ toast(pesanKunci(p)); return; }
+  S.page=p; if(location.hash.slice(1)!==p) location.hash=p; render(); muat(); $('#view').scrollTop=0; }
+addEventListener('hashchange', () => { const p=location.hash.slice(1);
+  if(p==='mulai'){ bukaLanding(true); return; } if(HAL.includes(p)) tutupLanding(true);
+  if(HAL.includes(p) && p!==S.page){ S.page=p; render(); muat(); $('#view').scrollTop=0; } });
+
+const rencana = () => (S.k && S.k.rencana) || null;
+const langkah = () => (rencana() || {}).langkah || [];
+const fase = () => { const r = rencana();
+  if(!S.k || !S.k.pindai || !S.k.tujuan || !S.k.izin || !r) return 0;
+  if(r.selesai >= r.langkah.length && r.langkah.length) return 2;
+  return 1; };
+const semuaSelesai = () => { const r = rencana(); return !!(r && r.langkah.length && r.selesai===r.langkah.length); };
+
+/* -------------------------------------------------------------- theme */
+function tema(){ return document.documentElement.getAttribute('data-theme') || 'dark'; }
+function gantiTema(){
+  const t = tema()==='dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t); simpanLokal('rm_tema', t);
+  if(!$('#landing').hidden && landingCanvas) landingCanvas.recolor();
+  if(heroCanvas) heroCanvas.recolor();
+  render();
+}
+
+/* --------------------------------------------------------- data load */
+async function muat(){
+  const d = await api.get('/api/keadaan');
+  S.k = d.kasus; S.daftar = d.daftar || []; S.perkakas = d.perkakas || {};
+  S.mesin = d.mesin || {}; S.bekerja = !!d.bekerja;
+  S.tujuanPilihan = (S.k && S.k.tujuan_pilihan) || [];
+  if(S.k && (S.k.catatan_muat||[]).length && S._catatan !== S.k.kasus){
+    S._catatan = S.k.kasus; toast(esc(S.k.catatan_muat.join('. ')) + '.');
+  }
+  const korelasi = semuaSelesai() || (langkah().find(l=>l.id==='korelasi')||{}).status==='selesai';
+  if(S.k && S.k.izin && (S.page==='hasil' || (S.page==='dasbor' && korelasi))){
+    [S.kronologi, S.temuan] = await Promise.all([api.get('/api/kronologi'), api.get('/api/temuan')]);
+  }
+  if(S.page==='laporan' && S.k && S.k.izin) S.laporan = await api.get('/api/laporan');
+  if(S.page==='dasbor' && S.k){ try{ S.keluaran = await api.get('/api/keluaran'); }catch(e){ S.keluaran = null; } }
+  if(S.page==='jalankan' && S.k && S.k.izin){
+    const l = langkah();
+    if((!S.sel && !S.selTutup) || (S.sel && !l.find(x=>x.id===S.sel))){
+      S.sel = (l.find(x=>x.status==='jalan') || l.find(x=>x.status==='gagal') || l[0] || {}).id || null;
+    }
+    if(S.sel){ const r = await api.get('/api/log/'+S.sel); S.log = r.log||''; }
+  }
+  periksaSelesai();
+  if(sedangMengetik()){ renderTop(); renderRail(); return; }
+  if(!$('#landing').hidden){ renderLanding(); return; }
+  render();
+}
+function sedangMengetik(){ const a = document.activeElement;
+  return a && a.closest && a.closest('#view, #modal') && a.tagName==='INPUT'; }
+
+function periksaSelesai(){
+  const kerja = S.bekerja || !!(S.k && S.k.sedang);
+  if(S.tadiBekerja && !kerja){
+    const r = rencana() || {langkah:[]};
+    const gagal = r.langkah.find(l=>l.status==='gagal');
+    const judul = gagal ? 'Examination stopped' : 'Examination step finished';
+    const isi = gagal ? `${gagal.nama} failed: ${gagal.ringkas||''}`
+                      : `${r.selesai} of ${r.langkah.length} steps done` + (semuaSelesai()?', findings are ready':'');
+    toast(`<b>${esc(judul)}.</b>&nbsp;${esc(isi)}`);
+    if(S.notif && 'Notification' in window && Notification.permission==='granted'){
+      try{ new Notification('Unplugged: ' + judul, {body: isi}); }catch(e){}
+    }
+  }
+  S.tadiBekerja = kerja;
+}
+
+let kunciAuto = false;
+let pollRefresh = false;   // true only during an interval-driven refresh, so render() skips the entry animation
+setInterval(async () => {
+  if(S.galat || $('#modal').innerHTML || !$('#landing').hidden) return;
+  const kerja = S.bekerja || (S.k && S.k.sedang);
+  // Only re-render a page on a timer while there is live work to reflect.
+  // On Examination keep refreshing one extra cycle after work stops (S.tadiBekerja) so the auto-advance below can fire.
+  const pantauJalankan = S.page==='jalankan' && (kerja || S.tadiBekerja);
+  const pantauDasbor   = S.page==='dasbor'   && kerja;
+  const pantauLain     = kerja && !(S.page==='jalankan' || S.page==='dasbor');
+  if(!(pantauJalankan || pantauDasbor || pantauLain)) return;
+  try{
+    if(pantauJalankan || pantauDasbor){ pollRefresh = true; await muat(); }
+    else { const d = await api.get('/api/keadaan'); S.k=d.kasus; S.bekerja=!!d.bekerja; periksaSelesai(); renderTop(); }
+  }catch(e){ return; }
+  finally{ pollRefresh = false; }
+  if(S.page==='jalankan' && semuaSelesai() && !kunciAuto && !S.bekerja){
+    kunciAuto = true; toast('Every step finished. Opening Findings…');
+    setTimeout(()=>{ if(S.page==='jalankan') go('hasil'); }, 1200);
+  }
+}, 2000);
+
+/* ------------------------------------------------------------ frame */
+function renderRail(){
+  HAL.forEach(h => { const b = $('#r-'+h); if(!b) return;
+    b.classList.toggle('on', S.page===h && $('#landing').hidden);
+    b.setAttribute('aria-current', S.page===h ? 'page' : 'false');
+    const lk = terkunci(h) && !!S.k; b.classList.toggle('lock', lk); b.setAttribute('aria-disabled', lk?'true':'false');
+    const ada = b.querySelector('.lkb'); if(lk && !ada) b.insertAdjacentHTML('beforeend', `<span class="lkb">${ic('lock',10)}</span>`);
+    if(!lk && ada) ada.remove();
+    const tip = b.querySelector('.tip'); if(tip){ tip.dataset.n = tip.dataset.n || tip.textContent; tip.textContent = lk ? tip.dataset.n+' (locked)' : tip.dataset.n; } });
+  const t = $('#r-tema');
+  t.innerHTML = `${ic(tema()==='dark'?'sun':'moon',22)}<span class="tip">${tema()==='dark'?'Light theme':'Dark theme'}</span>`;
+}
+function renderTop(){
+  const h = $('#top');
+  const bell = `<button class="ibtn ${S.notif?'on':''}" data-act="notif" title="${S.notif?'Notifications on: you are told when a step finishes':'Notify me when a step finishes'}" aria-pressed="${S.notif}">
+      ${ic('bell',18)}${S.bekerja||(S.k&&S.k.sedang)?'<span class="dotn"></span>':''}</button>`;
+  if(S.page==='dasbor' || !S.k){
+    h.innerHTML = `<button class="brand" data-go="mulai" title="Unplugged home">Un<span class="bt">plugged</span></button><span class="sp"></span>${bell}`; return;
+  }
+  const j = S.k.jejak || {};
+  const chip = S.k.izin ? (j.utuh
+      ? `<span class="trail ok" title="${esc(j.entri)} entries, SHA-256 chain unbroken">${ic('chain',14)}Trail intact</span>`
+      : `<span class="trail bad" title="The SHA-256 chain is broken">${ic('chain',14)}Trail broken at #${esc(j.rusak_di)}</span>`) : '';
+  const selesai = {persiapan: !!(S.k.izin && S.k.tujuan), jalankan: semuaSelesai(),
+                   hasil: !!(S.temuan && S.temuan.ada), laporan:false};
+  h.innerHTML = `<button class="brand" data-go="mulai" title="Unplugged home">Un<span class="bt">plugged</span></button>
+    <button class="casepill" data-go="dasbor" title="${esc(S.k.kasus)}">${ic('folder',16)}<span>${esc(S.k.nama)}</span></button>
+    <nav class="tabs" aria-label="Examination stages">${TAHAP.map(([id,l],i)=>{ const lk = terkunci(id);
+      return `<button class="tab ${S.page===id?'on':''} ${selesai[id]&&S.page!==id?'done':''} ${lk?'lock':''}" data-go="${id}" ${S.page===id?'aria-current="page"':''} ${lk?`aria-disabled="true" title="${pesanKunci(id)}"`:''}>
+      <span class="n">${lk?ic('lock',12):selesai[id]&&S.page!==id?ic('check',12):i+1}</span>${l}</button>`; }).join('')}</nav>
+    <span class="sp"></span>${chip}${bell}`;
+}
+function render(){
+  renderRail(); renderTop();
+  const halBeda = render._hal !== S.page; render._hal = S.page;
+  // Play the entrance fade only on a real page change, never on an in-place
+  // re-render from a button click or a timer refresh (that looked like a flicker).
+  const takAnim = () => { if(pollRefresh || !halBeda){ const pg = $('#view > .page'); if(pg) pg.style.animation='none'; } };
+  if(S.galat){ $('#view').innerHTML = `<div class="page">${kosong('Not connected','', 'warn', ['The local server is not responding', esc(S.galat)])}</div>`; takAnim(); return; }
+  const peta = {dasbor:pDasbor, persiapan:pPersiapan, jalankan:pJalankan, hasil:pHasil, laporan:pLaporan};
+  if(S.k && terkunci(S.page)){ $('#view').innerHTML = pTerkunci(); takAnim(); return; }
+  $('#view').innerHTML = (peta[S.page] || pDasbor)();
+  takAnim();
+  if(S.page==='dasbor') startHero();
+}
+
+/* ------------------------------------------------- small building blocks */
+const kartu = (judul, isi, o={}) => `<section class="card ${o.cls||''}" ${o.id?`id="${o.id}"`:''}>
+  <div class="ch">${o.ikon?`<span class="ico ${o.warna||''}">${ic(o.ikon,18)}</span>`:''}<h2>${esc(judul)}</h2>${o.meta?`<span class="meta">${o.meta}</span>`:''}</div>
+  ${o.desc?`<p class="cdesc">${o.desc}</p>`:''}${isi}</section>`;
+function kosongIsi(ikon, judul, isi, aksi){
+  const cls = ikon==='warn'?'warn':ikon==='lock'?'lock':'';
+  return `<div class="empty"><span class="eic ${cls}">${ic(ikon,30)}</span><h2>${esc(judul)}</h2><p>${isi}</p>${aksi?`<div>${aksi}</div>`:''}</div>`;
+}
+function kosong(judul, sub, ikon, isi, aksi){
+  return `<div class="ph"><h1>${esc(judul)}</h1>${sub?`<span class="sub">${esc(sub)}</span>`:''}</div>
+    <div class="card">${kosongIsi(ikon, isi[0], isi[1], aksi)}</div>`;
+}
+function pTerkunci(){
+  const k = S.k, p = S.page, nama = (TAHAP.find(t=>t[0]===p)||['',''])[1], r = rencana();
+  const cek = [['The case directory is scanned', !!k.pindai], ['An examination objective is chosen', !!k.tujuan], ['Read-only access is approved', !!k.izin]];
+  if(p!=='jalankan') cek.push([`Every examination step has finished${r?` (${r.selesai} of ${r.langkah.length})`:''}`, semuaSelesai()]);
+  if(p==='laporan') cek.push(['Findings are drawn', examSiap()]);
+  const ke = evidenceSiap() ? ['jalankan','Go to Examination'] : ['persiapan','Go to Evidence'];
+  const sebab = p==='jalankan' ? 'This stage opens once the Evidence stage is complete. Nothing is run before the examiner has approved read-only access.'
+    : 'Each stage opens only after the one before it has finished, so nothing is shown from an examination that has not run to the end.';
+  return `<div class="page"><div class="ph"><h1>${esc(nama)}</h1><span class="sub">locked</span></div>
+    <div class="card">${kosongIsi('lock', `${nama} is locked`, sebab,
+      `<ul class="checks">${cek.map(([t,ok])=>`<li class="${ok?'':'no'}">${mk(ok?'selesai':'belum',18)}${esc(t)}</li>`).join('')}</ul>
+       <div style="margin-top:14px"><button class="btn pri" data-go="${ke[0]}">${ic('arrow',16)}${ke[1]}</button></div>`)}</div></div>`;
+}
+function pSoon(){
+  const nama = (TAHAP.find(t=>t[0]===S.page)||['','This page'])[1];
+  return `<div class="page"><div class="ph"><h1>${esc(nama)}</h1><span class="sub">being rebuilt</span></div>
+    <div class="card">${kosongIsi('list', `${nama}, next build step`,
+      'The behaviour of this page is already carried by the server and will keep working exactly as before. Its new look is ported in the next step of the redesign.',
+      `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn sec" data-go="dasbor">${ic('home',16)}Back to dashboard</button><a class="btn ghost" href="/lama" title="The original interface">${ic('classic',16)}Open the current interface</a></div>`)}</div></div>`;
+}
+
+/* ------------------------------------------------------------ charts */
+function cincin(nilai, total, ukuran=120, tebal=12, label=''){
+  const r=(ukuran-tebal)/2, kel=2*Math.PI*r, p = total ? Math.max(0,Math.min(1,nilai/total)) : 0;
+  const gid='g'+Math.random().toString(36).slice(2,8);
+  return `<div class="ring" style="width:${ukuran}px;height:${ukuran}px">
+    <svg width="${ukuran}" height="${ukuran}" viewBox="0 0 ${ukuran} ${ukuran}" aria-hidden="true">
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--pri)"/><stop offset="1" stop-color="var(--pri2)"/></linearGradient></defs>
+      <circle cx="${ukuran/2}" cy="${ukuran/2}" r="${r}" fill="none" style="stroke:var(--inset2)" stroke-width="${tebal}"/>
+      <circle cx="${ukuran/2}" cy="${ukuran/2}" r="${r}" fill="none" stroke="url(#${gid})" stroke-width="${tebal}" stroke-linecap="round"
+        stroke-dasharray="${(kel*p).toFixed(2)} ${kel.toFixed(2)}" transform="rotate(-90 ${ukuran/2} ${ukuran/2})"/>
+    </svg><div class="rc"><b>${nilai}<span style="font-size:15px;color:var(--ink3)">/${total}</span></b><span>${esc(label)}</span></div></div>`;
+}
+const WARNA_ARAH = {ok:'var(--pri-vivid)', netral:'var(--idle)', ingat:'var(--accent-vivid)'};
+function batang(data){
+  const maks=Math.max(1,...data.map(d=>d.n));
+  return `<div style="display:flex;align-items:flex-end;gap:16px;height:180px;padding:26px 24px 0">
+    ${data.map(d=>{ const h=Math.max(6,d.n/maks*120);
+      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0">
+        <span class="badge b-idle tnum">${d.n}</span>
+        <div title="${esc(d.t)}: ${d.n}" style="width:100%;max-width:60px;height:${h}px;border-radius:12px 12px 4px 4px;background:${d.warna};box-shadow:0 10px 24px -12px ${d.warna}"></div>
+      </div>`; }).join('')}</div>
+    <div style="display:flex;gap:16px;padding:12px 24px 20px">${data.map(d=>`<div style="flex:1;text-align:center;font-size:12px;font-weight:600;color:var(--ink2);line-height:1.35">${esc(d.t)}</div>`).join('')}</div>`;
+}
+/* donut + legend (direction breakdown) */
+function donat(data){
+  const total = data.reduce((s,d)=>s+(d.n||0),0);
+  const sz=172, tebal=23, r=(sz-tebal)/2, kel=2*Math.PI*r; let off=0;
+  const arcs = total ? data.filter(d=>d.n>0).map(d=>{ const len=d.n/total*kel;
+      const s=`<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${d.warna}" stroke-width="${tebal}"
+        stroke-dasharray="${len.toFixed(2)} ${(kel-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"
+        transform="rotate(-90 ${sz/2} ${sz/2})"/>`; off+=len; return s; }).join('')
+    : `<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--inset2)" stroke-width="${tebal}"/>`;
+  const legend = data.map(d=>`<div class="lg"><span class="lgd" style="background:${d.warna}"></span>
+     <span class="lgt">${esc(d.t)}</span><b class="lgn tnum">${d.n}</b><span class="lgp tnum">${total?Math.round(d.n/total*100):0}%</span></div>`).join('');
+  return `<div class="donutwrap"><div class="donut"><svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true">${arcs}</svg>
+    <div class="dc"><b class="tnum">${total}</b><span>files</span></div></div><div class="legend">${legend}</div></div>`;
+}
+/* chronology as a timeline rail (events with times; unavailable events greyed, never stated as fact) */
+function kronoRail(kr){
+  if(!kr || !(kr.kejadian||[]).length)
+    return kosongIsi('clock','No chronology yet','Run the procedure through to <b>Determine direction and time</b>.');
+  return `<div class="krail">${kr.kejadian.map(e=>`<div class="kev ${e.ada?'on':'off'}">
+    <span class="kdot">${e.ada?ic('check',13):ic('clock',12)}</span>
+    <div class="kb"><div class="kh"><b class="ell">${esc(e.judul)}</b>${e.ada?`<span class="kt tnum">${esc(e.jam)}</span>`:''}</div>
+    <div class="ku">${e.ada?esc(e.tanggal)+(e.sumber?' · '+esc(e.sumber):''):esc(e.uraian)}</div></div></div>`).join('')}</div>`;
+}
+
+/* ============================================================ dashboard */
+function kartuKasus(b){
+  const hilang = b.ada===false;
+  return `<button class="caserow ${hilang?'gone':''}" data-buka="${esc(b.folder)}" title="${esc(b.folder)}">
+    <span class="ic">${ic('folder',18)}</span><span class="nm ell">${esc(b.nama)}</span>
+    <span class="path">${esc(b.folder)}</span>
+    ${hilang?`<span class="badge b-bad">${ic('warn',13)}Folder not found</span>`
+            :`<span class="badge b-idle">Output to ${esc(b.tulis||'_rm_out')}</span>`}${ic('chev',16)}</button>`;
+}
+const daftarKasus = (judul, xs) => xs.length ? `<div class="ph"><h1 style="font-size:20px">${judul}</h1><span class="cnt">${xs.length}</span></div>
+  <section class="card caselist">${xs.map(kartuKasus).join('')}</section>` : '';
+
+function keluaranIsi(){
+  const o = S.keluaran;
+  if(!o || !o.berkas || !o.berkas.length) return `<p class="cdesc">No file has been written to the output directory yet.</p>`;
+  return `<div class="outlist">${o.berkas.map(f=>`<div class="outrow">${ic('file',16)}<span class="onm ell">${esc(f.nama)}</span><span class="osz tnum">${ukuranBaca(f.ukuran)}</span></div>`).join('')}</div>`;
+}
+function ukuranBaca(n){ if(n==null) return ''; const u=['B','KB','MB','GB']; let i=0,x=n; while(x>=1024&&i<u.length-1){x/=1024;i++;} return (i?x.toFixed(1):x)+' '+u[i]; }
+
+/* ========================================= evidence / examination / findings / report */
+const NAMA_JEJAK = {usn:'USN journal', lnk:'Shortcut files (LNK)', jumplist:'Jump lists', shellbag:'Shellbags',
+                    setupapi:'Device install log', registry:'USB registry'};
+const DESK_JEJAK = {usn:'File create, rename and delete history on the computer',
+                    lnk:'Shortcuts that point to files the user opened',
+                    jumplist:'Recently opened files per application',
+                    shellbag:'Folders the user browsed, including on the medium',
+                    setupapi:'When a USB device was first installed',
+                    registry:'USB storage devices known to Windows'};
+const NAMA_TURUNAN = {inventaris:'Inventory of exported files', record_bukti:'Normalised evidence records',
+                      korelasi:'Earlier correlation result', body_fls:'File time metadata',
+                      hasil_mesin:'Engine output', inventaris_perangkat:'Device inventory',
+                      peta_perangkat:'Acquisition mapping', hive:'Registry hive', dissect_lain:'Other Dissect output'};
+const IKON_ARAH = {ok:['check'], netral:['q'], ingat:['spark']};
+const sempit = () => matchMedia('(max-width:1250px)').matches;
+function inputZona(kunci, nilai){
+  return `<div class="stepper"><button data-step="${kunci}" data-d="-1" aria-label="Decrease">−</button>
+    <input class="in num" type="number" step="1" min="-14" max="14" value="${Number(nilai||0)}" data-atur="${kunci}" aria-label="${kunci==='zona_media'?'Time zone of the medium':'Time zone of the computer'}">
+    <button data-step="${kunci}" data-d="1" aria-label="Increase">+</button></div>`;
+}
+function grafikWaktu(kr){
+  const ev=(kr.kejadian||[]).filter(e=>e.ada&&e.iso).map((e,i)=>({...e,t:Date.parse(e.iso),no:i+1}));
+  if(ev.length<2) return '';
+  const W=640,H=196,kiri=36,kanan=22,dasar=146;
+  const t0=Math.min(...ev.map(e=>e.t)),t1=Math.max(...ev.map(e=>e.t)),lebar=(t1-t0)||1;
+  const x=t=>kiri+(t-t0)/lebar*(W-kiri-kanan);
+  const tinggi=[86,56,100,46,74,66];
+  const garis=[0,.25,.5,.75,1].map(f=>{const tt=t0+f*lebar,jam=new Date(tt).toISOString().slice(11,16),px=x(tt).toFixed(1);
+    return `<line x1="${px}" x2="${px}" y1="20" y2="${dasar}" style="stroke:var(--line)" stroke-dasharray="3 4"/>
+      <text x="${px}" y="${dasar+21}" text-anchor="middle" style="fill:var(--ink3);font:600 11px var(--sans);font-variant-numeric:tabular-nums">${jam}</text>`;}).join('');
+  const titik=ev.map((e,i)=>{const cx=x(e.t).toFixed(1),cy=dasar-tinggi[i%tinggi.length],salin=e.kunci==='usb_copy',warna=salin?'var(--accent-vivid)':'var(--pri-vivid)';
+    return `<g><title>${esc(e.jam)} ${esc(e.judul)}</title>
+      <line x1="${cx}" x2="${cx}" y1="${dasar}" y2="${cy}" style="stroke:${warna}" stroke-width="${salin?3:2}"/>
+      ${salin?`<circle cx="${cx}" cy="${cy}" r="16" style="fill:${warna}" opacity=".18"/>`:''}
+      <circle cx="${cx}" cy="${cy}" r="11.5" style="fill:${warna}"/>
+      <text x="${cx}" y="${cy+4}" text-anchor="middle" style="fill:#fff;font:700 12px var(--sans)">${e.no}</text></g>`;}).join('');
+  return `<div class="tlchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Event timeline chart">
+    <line x1="${kiri-8}" x2="${W-kanan+8}" y1="${dasar}" y2="${dasar}" style="stroke:var(--line2)" stroke-width="1.5"/>${garis}${titik}</svg></div>`;
+}
+function donatSvg(data, big, small){
+  const total=data.reduce((s,d)=>s+(d.n||0),0);
+  const sz=176,tebal=24,r=(sz-tebal)/2,kel=2*Math.PI*r;let off=0;
+  const arcs= total? data.filter(d=>d.n>0).map(d=>{const len=d.n/total*kel;const s=`<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${d.warna}" stroke-width="${tebal}" stroke-dasharray="${len.toFixed(2)} ${(kel-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${sz/2} ${sz/2})"/>`;off+=len;return s;}).join('')
+    : `<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--inset2)" stroke-width="${tebal}"/>`;
+  return `<div class="donut"><svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true">${arcs}</svg><div class="dc"><b class="tnum">${big}</b><span>${esc(small)}</span></div></div>`;
+}
+/* horizontal bar chart from real counts. items:[{label,n,val?,warna?,ikon?,dim?}] */
+function barGraf(items){
+  const max=Math.max(1,...items.map(i=>+i.n||0));
+  return `<div class="bars">${items.map(i=>`<div class="barrow${i.dim?' dim':''}">
+    <div class="barlab">${i.ikon?`<span class="bi">${ic(i.ikon,15)}</span>`:''}<span class="bl ell" title="${esc(i.label)}">${esc(i.label)}</span></div>
+    <div class="bartrack"><span class="barfill" style="width:${(+i.n)>0?Math.max(4,Math.round((+i.n)/max*100)):0}%${i.warna?`;background:${i.warna}`:''}"></span></div>
+    <div class="barval tnum">${esc(i.val!=null?i.val:(i.n||0))}</div></div>`).join('')}</div>`;
+}
+/* number embedded at the start of a count phrase, for bar sizing only (never a conclusion) */
+function angkaDet(s){const m=(s||'').match(/\d[\d,\.]*/);return m?parseInt(m[0].replace(/[^0-9]/g,''),10):0;}
+
+/* ---------------------------------------------------------------- Evidence */
+function pPersiapan(){
+  if(!S.k) return kosong('Evidence','','folder',['No case is open yet','Pick the folder that holds the exhibits to begin.'],
+    `<button class="btn pri" data-act="pilih">${ic('folder',16)}Choose a case directory</button>`);
+  const k=S.k, p=k.pindai, r=rencana();
+  const nSumber = p ? p.citra.length+p.arsip.length+Object.values(p.artefak).filter(a=>a.status==='ada').length : 0;
+  const head=`<div class="ph"><h1>Evidence</h1><span class="sub">${p?`${jml(nSumber,'source')} identified in ${p.diperiksa} files`:'start with a scan'}</span>
+    <div class="acts"><button class="btn sec" data-act="pilih">${ic('folder',16)}Change folder</button>
+      <button class="btn ${p?'sec':'pri'}" data-act="pindai">${ic('refresh',16)}${p?'Scan again':'Scan the directory'}</button></div></div>`;
+  const dir=kartu('Case directory', `<div class="rows">
+      <div class="r top"><div class="k">Folder</div><div class="v"><div class="path" style="color:var(--ink)">${esc(k.kasus)}</div></div></div>
+      <div class="r top"><div class="k">Output</div><div class="v"><div class="path" style="color:var(--ink)">${esc(k.keluaran)}</div><div class="d">The only place this tool writes to.</div></div></div>
+    </div>`, {ikon:'folder'});
+  if(!p) return `<div class="page">${head}${dir}<div class="card">${kosongIsi('search','Not scanned yet',
+    'The scan reads the contents of every file, never its name, and reports the media images, archives and Windows traces that are actually there. The procedure is derived from that.',
+    `<button class="btn pri" data-act="pindai">${ic('refresh',16)}Scan the directory</button>`)}</div></div>`;
+
+  const citra=p.citra.length ? kartu('Media images', `<div class="rows">${p.citra.map(c=>`<div class="r">
+      ${mk(c.terbaca?'selesai':'terputus',20)}
+      <div class="v"><b class="ell" title="${esc(c.relatif)}">${esc(c.nama)}</b><div class="path">${esc(c.det)}</div></div>
+      <div class="segm" role="group" aria-label="Role of ${esc(c.nama)}">${['komputer','media'].map(x=>`<button class="seg ${c.peran===x?'on':''}" data-peran="${esc(c.media_id)}" data-nilai="${x}" aria-pressed="${c.peran===x}">${x==='komputer'?'Computer':'Medium'}</button>`).join('')}</div>
+    </div>`).join('')}</div>`, {ikon:'box', meta:'role is set by the examiner'}) : '';
+  const arsip=p.arsip.length ? kartu('Archives', `<div class="rows">${p.arsip.map(a=>`<div class="r">${mk('selesai',20)}
+      <div class="v"><b class="ell" title="${esc(a.relatif)}">${esc(a.nama)}</b><div class="path">${esc(a.det)}</div></div></div>`).join('')}</div>`, {ikon:'box', warna:'o'}) : '';
+  const artAll=Object.entries(p.artefak), avail=artAll.filter(([,v])=>v.status==='ada').length, totJ=artAll.length;
+  const jbars=artAll.map(([kk,v])=>({label:NAMA_JEJAK[kk]||kk, ikon:'search',
+      n:v.status==='ada'?angkaDet(v.det):0,
+      val:v.status==='ada'?angkaDet(v.det).toLocaleString():(v.status==='mungkin'?'needs tool':'absent'),
+      warna:v.status==='ada'?undefined:'var(--line2)', dim:v.status!=='ada'}));
+  const jejak=kartu('Windows traces', `<div class="tracegraf">
+      <div class="covring">${cincin(avail,totJ,118,13,'available')}</div>
+      <div class="tracebars">${barGraf(jbars)}</div></div>`,
+    {ikon:'search', meta:`records found per trace`});
+  const tur=Object.entries(p.turunan||{});
+  const turunan=tur.length ? kartu('Processed files already present', `<div class="tiles">${tur.map(([kk,baris])=>`<div class="tile">
+      <div class="tt">${mk('selesai',18)}<b>${esc(NAMA_TURUNAN[kk]||kk)}</b></div>
+      <div class="td path">${esc(baris.map(b=>b.nama).join(', '))}</div></div>`).join('')}</div>`, {ikon:'file', warna:'g'}) : '';
+  const peringatan=(p.peringatan||[]).length ? kartu('Scan notes', `<div class="notes">${p.peringatan.map(x=>`<div class="note">${ic('warn',18)}<span>${esc(x)}</span></div>`).join('')}</div>`, {ikon:'warn', warna:'o'}) : '';
+
+  const pilihan=S.tujuanPilihan.map(t=>{const on=k.tujuan===t.id;
+    return `<button class="goalc ${on?'on':''}" data-tujuan="${esc(t.id)}" ${t.bisa?'':'disabled'} aria-pressed="${on}">
+      <span class="gh"><span class="radio"></span><b>${esc(t.nama)}</b></span>
+      <span class="gq">${esc(t.tanya)}</span>
+      ${t.bisa?'':`<span class="gk">Evidence not sufficient: ${esc((t.kurang||[]).join('; '))}</span>`}</button>`;}).join('');
+  const tujuan=kartu('Examination objective', `<div class="goals">${pilihan||'<p class="cdesc">Scan again to list the objectives.</p>'}</div>`,
+    {ikon:'arrow', warna:'o', meta:k.tujuan?'':'<span class="badge b-acc">pick one</span>'});
+
+  const perlu=r?r.perkakas:Object.values(S.perkakas), kurang=perlu.filter(a=>!a.ada).length;
+  const alat=kartu('Software prerequisites', perlu.length ? `<div class="tiles two">${perlu.map(a=>`<div class="tile ${a.ada?'on':''}">
+      <div class="tt">${mk(a.ada?'selesai':'gagal',18)}<b>${esc(a.nama)}</b></div><div class="td">${esc(a.guna||'')}</div>
+      ${a.ada?`<div class="td path">${esc(a.jalur||'installed')}</div>`:`<div class="td" style="color:var(--bad)">Not installed: ${esc(a.pasang||'')}</div>`}</div>`).join('')}</div>`
+    : `<div class="rows"><div class="r"><div class="v muted">No external tool is needed.</div></div></div>`,
+    {ikon:'gear', meta:kurang?`<span class="badge b-bad">${kurang} missing</span>`:'<span class="badge b-ok">complete</span>'});
+
+  const at=k.atur||{}, media=p.citra.filter(c=>c.peran!=='komputer');
+  const atur=kartu('Settings that change the result', `<div class="rows">
+      <div class="r top"><div class="v"><b>Time zone of the medium</b><div class="d">FAT stores wall-clock time with no zone. Hours from UTC, set by the examiner.</div></div>${inputZona('zona_media', at.zona_media)}</div>
+      <div class="r top"><div class="v"><b>Time zone of the computer</b><div class="d">Hours from UTC. Used to read the device install records.</div></div>${inputZona('zona_komputer', at.zona_komputer)}</div>
+      ${media.map(c=>`<div class="r top"><div class="v"><b>Serial number ${esc(c.media_id)}</b><div class="d">From the acquisition documentation. Without it the device cannot be bound to the image.</div></div>
+        <input class="in txt" type="text" placeholder="not set" value="${esc((at.serial||{})[c.media_id]||'')}" data-serial="${esc(c.media_id)}" aria-label="Serial number ${esc(c.media_id)}"></div>`).join('')}
+      <div class="r top"><div class="v"><b>Correlation engine folder</b>
+        ${S.mesin.ada?`<div style="margin-top:6px"><span class="badge b-ok">${ic('check',12)}found automatically</span></div><div class="path" style="margin-top:6px">${esc(S.mesin.folder)}</div><div class="d">Leave the box empty unless the folder was not found.</div>`
+                     :`<div style="margin-top:6px"><span class="badge b-bad">${ic('warn',12)}not found</span></div><div class="d">${esc(S.mesin.pesan||'')}</div>`}
+        <input class="in txt" style="margin-top:8px" type="text" placeholder="only if not found" value="${esc(at.mesin||'')}" data-atur="mesin" aria-label="Correlation engine folder"></div>
+    </div>`, {ikon:'gear', warna:'o', desc:'Changing one of these after a run marks the affected steps to run again.'});
+
+  const izin=`<section class="card access"><span class="ai">${ic('shield',24)}</span>
+    <div class="at"><b>Access statement: exhibits are opened read only</b>
+      <p>All output is written to <span class="path" style="color:var(--ink)">${esc(k.keluaran)}</span>. No source file is changed, moved or deleted. Until this is approved the tool only reads.</p></div>
+    ${k.izin ? `<span class="badge b-ok" style="font-size:13px;padding:8px 14px">${ic('check',14)}Approved</span>`
+             : `<button class="btn pri" data-act="izin" ${k.tujuan?'':'disabled'} title="${k.tujuan?'':'Pick an objective first'}">${ic('shield',16)}Approve and derive the procedure</button>`}</section>`;
+
+  let prosedur='';
+  if(k.izin && r){
+    prosedur=`<div class="prosgrid">
+      ${kartu('Examination plan', `<div class="plan plan2">${r.langkah.map(l=>`<div class="pstep">
+          ${mk(l.status==='selesai'?'selesai':l.siap?'belum':'terkunci',20)}<span class="pno tnum">${String(l.nomor).padStart(2,'0')}</span>
+          <div class="pnm"><b title="${esc(l.guna)}">${esc(l.nama)}</b></div>
+          ${l.siap?'':`<span class="badge b-bad">needs ${esc(l.alat_kurang.map(x=>(S.perkakas[x]||{}).nama||x).join(', '))}</span>`}</div>`).join('')}
+        ${r.gugur.length?`<details class="dropped"><summary>${jml(r.gugur.length,'step')} dropped, evidence not sufficient</summary>
+          <div class="dropbody">${r.gugur.map(g=>`<div><b>${esc(g.nama)}</b> <span class="muted">${esc(g.alasan)}</span></div>`).join('')}</div></details>`:''}</div>`,
+        {ikon:'list', meta:jml(r.langkah.length,'step')})}
+      ${kartu('Limits of the conclusion', r.batas.length ? `<div class="rows">${r.batas.map(b=>`<div class="r top"><span style="color:var(--warn);flex:0 0 auto">${ic('warn',18)}</span>
+          <div class="v"><b style="font-size:13.5px">${esc(b.hal)}</b><div class="d" style="line-height:1.55">${esc(b.sebab)}</div></div></div>`).join('')}</div>`
+        : `<div class="notes"><div class="note">${ic('check',18)}<span>The available evidence covers every point this objective needs.</span></div></div>`,
+        {ikon:'warn', warna:'o', meta:r.batas.length?jml(r.batas.length,'point'):''})}
+    </div>`;
+  }
+  return `<div class="page">${head}
+    ${peringatan}${dir}
+    ${citra}${arsip}${jejak}${alat}${turunan}
+    ${tujuan}${atur}
+    ${izin}${prosedur}
+    <div class="pageend"><button class="btn pri" data-go="jalankan" ${k.izin&&k.tujuan?'':'disabled'}>Continue to the examination ${ic('arrow',16)}</button></div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------ Examination */
+function barisLangkah(l){
+  const pct=l.maju==null?null:Math.round(l.maju*100);
+  let kanan='';
+  if(l.status==='jalan') kanan = pct==null?`<div class="bar indet estepbar"><i></i></div>`:`<div class="bar estepbar"><i style="width:${pct}%"></i></div>`;
+  const ket=l.status==='terkunci' && l.menunggu && l.menunggu.length
+    ? 'Waiting for '+l.menunggu.map(b=>(langkah().find(y=>y.id===b)||{}).nama||b).join(', ')
+    : (l.ringkas || LABEL[l.status] || '');
+  return `<button class="estep ${S.sel===l.id?'sel':''} ${l.status==='selesai'?'done':''} ${['terkunci','belum'].includes(l.status)?'dim':''}" data-sel="${esc(l.id)}" aria-expanded="${S.sel===l.id}">
+    ${mk(l.status,22)}<span class="pno tnum">${String(l.nomor).padStart(2,'0')}</span>
+    <div class="pnm"><b>${esc(l.nama)}</b><span>${esc(ket)}</span></div>
+    ${kanan}<span class="dur tnum">${esc(l.status==='jalan'?(pct==null?'':pct+'%'):(l.durasi||''))}</span>
+    <span class="chev">${ic('chev',16)}</span></button>`;
+}
+function laci(){
+  const l=langkah().find(x=>x.id===S.sel); if(!l) return '';
+  let aksi;
+  if(!l.siap) aksi=`<div class="need">${mk('terkunci',18)} Needs ${esc(l.alat_kurang.map(x=>(S.perkakas[x]||{}).nama||x).join(', '))}</div>`;
+  else if(l.status==='terkunci') aksi=`<div class="need">${mk('terkunci',18)} Waiting for ${(l.menunggu||[]).map(b=>`<span class="badge b-vio">${esc((langkah().find(y=>y.id===b)||{}).nama||b)}</span>`).join('')}</div>`;
+  else if(l.status==='jalan') aksi=`<button class="btn pri block" disabled>${mk('jalan',16)}Running…</button>`;
+  else aksi=`<button class="btn pri block" data-run="${esc(l.id)}">${ic(l.status==='belum'?'play':'refresh',16)}${l.status==='belum'?'Run this step':'Run this step again'}</button>`;
+  return `${sempit()?'<div class="scrimd" data-close></div>':''}
+  <aside class="card drawer ${sempit()?'float':''}" aria-label="Step details">
+    <div class="dh">${mk(l.status,24)}<span class="badge b-idle tnum">${String(l.nomor).padStart(2,'0')}</span><h2>${esc(l.nama)}</h2>
+      <button class="ibtn" data-close aria-label="Close step details">${ic('close',18)}</button></div>
+    <span class="badge ${({selesai:'b-ok',gagal:'b-bad',jalan:'b-run',terputus:'b-warn'})[l.status]||'b-idle'}" style="align-self:flex-start">${esc(LABEL[l.status]||l.status)}${l.durasi?' · '+esc(l.durasi):''}</span>
+    <dl class="deflist"><dt>Purpose</dt><dd>${esc(l.guna)}</dd>${l.ringkas?`<dt>Result</dt><dd>${esc(l.ringkas)}</dd>`:''}</dl>
+    <div class="logh">${ic('term',17)}Run log<span class="sp"></span><button class="btn sm ghost" data-copy title="Copy the run log">${ic('copy',14)}Copy</button></div>
+    <pre class="runlog" id="log">${esc(S.log||'No log yet.')}</pre>
+    ${aksi}
+  </aside>`;
+}
+function pJalankan(){
+  if(!S.k) return kosong('Examination','','list',['No case is open yet','Open a case on the Dashboard first.'],
+    `<button class="btn pri" data-act="pilih">${ic('folder',16)}Choose a case directory</button>`);
+  if(!S.k.izin || !rencana()) return kosong('Examination','','list',['The procedure has not been derived yet','Scan the case directory, set an objective, then give the access statement.'],
+    `<button class="btn pri" data-go="persiapan">${ic('arrow',16)}Open Evidence</button>`);
+  const r=rencana(), jalan=!!S.k.sedang||S.bekerja, gagal=r.langkah.find(l=>l.status==='gagal');
+  const head=`<div class="ph"><h1>Examination</h1><span class="sub">${r.selesai} of ${r.langkah.length} steps done</span>
+    <div class="acts">
+      <button class="btn sec" data-act="ulang" ${jalan||!r.selesai?'disabled':''} title="Clears the results and runs every step from the start. Settings and the trail are kept.">${ic('refresh',16)}Start over</button>
+      <button class="btn pri" data-act="jalankan" ${jalan||semuaSelesai()?'disabled':''} title="Runs every step that has not finished, stopping at the first failure">${ic('playall',16)}${jalan?'Running…':semuaSelesai()?'All steps done':'Run the procedure'}</button></div></div>`;
+  const ring=`<section class="card"><div class="ringwrap">${cincin(r.selesai,r.langkah.length,126,13,'steps done')}
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">
+      <div style="font-size:18px;font-weight:600;font-family:var(--head);letter-spacing:-.01em">${esc(r.nama)}</div>
+      <div class="muted" style="font-size:13px">${esc(r.tanya)}</div>
+      <div class="segbar">${r.langkah.map(l=>`<span class="sg ${esc(l.status)}" title="${esc(l.nama)}"></span>`).join('')}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${jalan?`<span class="badge b-run">${mk('jalan',14)}Running ${esc((r.langkah.find(l=>l.status==='jalan')||{}).nama||'')}</span>`:''}
+        ${gagal?`<span class="badge b-bad">${ic('warn',13)}Stopped at ${esc(gagal.nama)}</span>`:''}
+        ${semuaSelesai()?`<button class="btn sm pri" data-go="hasil">${ic('pie',14)}View findings</button>`:''}
+        ${r.gugur.length?`<span class="badge b-idle">${jml(r.gugur.length,'step')} not applicable</span>`:''}
+      </div></div></div></section>`;
+  const daftar=kartu('Steps', `<div class="esteps">${r.langkah.map(barisLangkah).join('')}</div>`, {ikon:'list', warna:'o', meta:'Select a step for its log'});
+  const kanan=laci();
+  const kiri=`<div style="display:flex;flex-direction:column;gap:20px;min-width:0">${ring}${daftar}</div>`;
+  if(sempit() || !kanan) return `<div class="page">${head}${kiri}${kanan}</div>`;
+  return `<div class="page">${head}<div class="examtwo">${kiri}<div class="rcol">${kanan}</div></div></div>`;
+}
+
+/* --------------------------------------------------------------- Findings */
+function barisBerkas(t){
+  const q=S.cari.trim().toLowerCase();
+  let tampil=S.saring?t.baris.filter(b=>b.arah===S.saring):t.baris;
+  if(q) tampil=tampil.filter(b=>b.berkas.toLowerCase().includes(q));
+  const ket=(S.saring||q)?`<div class="fcount">Showing ${tampil.length} of ${t.jumlah} files${S.saring?` · ${esc((t.arah[S.saring]||{}).t||S.saring)}`:''}${q?` · name contains "${esc(S.cari.trim())}"`:''}</div>`:'';
+  if(!tampil.length) return ket+`<div class="empty" style="padding:28px"><p>No file matches this filter.</p>
+    <button class="btn sm sec" data-saring="" data-reset-cari>${ic('close',14)}Clear filter and search</button></div>`;
+  return ket+tampil.map(b=>{const a=t.arah[b.arah]||{t:b.arah,w:'netral',m:'belum'};
+    return `<div class="fr">${mk(a.m,22)}
+      <div class="fm"><div class="ffn ell">${esc(b.berkas)}</div>
+        <div class="fev">${b.bukti.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>
+      <div class="fv"><button class="badge ${({ok:'b-ok',netral:'b-idle',ingat:'b-acc'})[a.w]||'b-idle'} bfil" data-saring="${esc(b.arah)}" title="Show only: ${esc(a.t)}">${esc(a.t)}</button>
+        ${b.selang?`<small>${esc(b.selang)}</small>`:''}${b.media?`<small>${esc(b.media)}</small>`:''}</div></div>`;}).join('');
+}
+function pHasil(){
+  if(!S.k) return kosong('Findings','','pie',['No case is open yet','Open a case on the Dashboard first.']);
+  const t=S.temuan, kr=S.kronologi;
+  if(!t||!t.ada) return kosong('Findings','','pie',['No conclusion yet','Run the procedure through to the step that draws it.'],
+    `<button class="btn pri" data-go="jalankan">${ic('play',16)}Open the examination</button>`);
+  const bagian=Object.entries(t.arah).map(([kk,v])=>({k:kk,t:v.t,n:t.hitung[kk]||0,w:v.w,warna:WARNA_ARAH[v.w]||'var(--pri-vivid)'}));
+  const pasti=bagian.filter(b=>b.w!=='netral').reduce((a,b)=>a+b.n,0);
+  const flg=`<button class="flg ${!S.saring?'on':''}" data-saring="" aria-pressed="${!S.saring}"><span class="fli" style="background:var(--inset2);color:var(--ink)">${ic('file',16)}</span>
+      <span class="flt">All files<small>every file assessed on the medium</small></span><span class="fln tnum">${t.jumlah}</span></button>`+
+    bagian.map(b=>`<button class="flg ${S.saring===b.k?'on':''}" data-saring="${esc(b.k)}" aria-pressed="${S.saring===b.k}">
+        <span class="fli" style="background:color-mix(in srgb, ${b.warna} 20%, transparent);color:${b.warna}">${ic((IKON_ARAH[b.w]||['q'])[0],16)}</span>
+        <span class="flt">${esc(b.t)}<small>${t.jumlah?Math.round(b.n/t.jumlah*100):0}% of the files</small></span><span class="fln tnum">${b.n}</span></button>`).join('');
+  const ringkas=kartu('Conclusion per file', `<div class="donutwrap">${donatSvg(bagian, `${pasti}`, 'with a conclusion')}<div class="legend flgs">${flg}</div></div>`,
+    {ikon:'pie', meta:'select a category to filter'});
+  const waktu=kr&&kr.ada ? kartu('Chronology', `${grafikWaktu(kr)}${kronoRail(kr)}<p class="cdesc" style="padding-top:4px">${esc(kr.catatan)}</p>`,
+    {ikon:'clock', warna:'o', meta:`${esc(kr.tanggal||'')} · ${kr.tersusun} of ${kr.jumlah}`}) : '';
+  const tombolSaring=[{k:'',t:'All',n:t.jumlah,warna:'var(--ink3)'},...bagian].map(b=>`<button class="fchip ${(S.saring||'')===b.k?'on':''}" data-saring="${esc(b.k)}" aria-pressed="${(S.saring||'')===b.k}"><i style="background:${b.warna}"></i>${esc(b.t)}<b class="tnum">${b.n}</b></button>`).join('');
+  const daftar=kartu('Files on the medium', `<div class="fbar">
+      <div class="fchips" role="group" aria-label="Filter by conclusion">${tombolSaring}</div>
+      <label class="fsearch">${ic('search',16)}<span class="sr">Search file names</span><input type="search" id="cari" placeholder="Search file names" value="${esc(S.cari)}"></label>
+    </div><div class="files" id="files">${barisBerkas(t)}</div>`, {ikon:'file', meta:`${t.jumlah} files`});
+  const perangkat=(t.perangkat||[]).length ? kartu('Device mapping', `<div class="devmaps">${t.perangkat.map(pp=>{
+      const facts=[['Serial number', esc(pp.serial_from_acquisition||'not set')]];
+      if((pp.pc_connection_records||[]).length) facts.push(['First connected', esc((pp.pc_connection_records[0].time||'').replace('T',' ').slice(0,19))+' UTC']);
+      if((pp.drive_letters_seen_in_links||[]).length) facts.push(['Drive letter in shortcuts', esc(pp.drive_letters_seen_in_links.join(', '))]);
+      if((pp.image_links||[]).length) facts.push(['Shortcuts to this medium', String(pp.image_links.length)]);
+      return `<div class="devmap">
+        <div class="devhead"><span class="devic">${ic('usb',22)}</span><div class="devt"><b>${esc(pp.image_id||'')}</b>${pp.acquisition_status?`<span>${esc(pp.acquisition_status)}</span>`:''}</div></div>
+        <div class="devfacts">${facts.map(([l,v])=>`<div class="df"><span class="dfl">${l}</span><span class="dfv">${v}</span></div>`).join('')}</div>
+      </div>`;}).join('')}</div>`, {ikon:'usb', warna:'g'}) : '';
+  const catatan=`<section class="card"><div class="notes" style="padding:16px 22px"><div class="note">${ic('info',18)}<span><b>Note on method.</b> ${esc(t.catatan)}</span></div></div></section>`;
+  return `<div class="page">
+    <div class="ph"><h1>Findings</h1><span class="sub">${esc((rencana()||{}).tanya||'')}</span>
+      <div class="acts"><button class="btn sec" data-go="laporan">${ic('doc',16)}Open the report</button></div></div>
+    <div class="grid g2">${ringkas}${waktu}</div>
+    ${daftar}${perangkat}${catatan}
+  </div>`;
+}
+
+/* ----------------------------------------------------------------- Report */
+function pLaporan(){
+  if(!S.k) return kosong('Report','','doc',['No case is open yet','Open a case on the Dashboard first.']);
+  const L=S.laporan;
+  if(!L) return kosong('Report','','doc',['No report yet','The report is issued once the procedure has been run.'],
+    `<button class="btn pri" data-go="jalankan">${ic('play',16)}Open the examination</button>`);
+  const br=(k,v)=>`<div class="r top"><div class="k">${esc(k)}</div><div class="v" style="line-height:1.55">${v}</div></div>`;
+  const t=L.temuan||{}, kr=L.kronologi||{}, ig=L.integritas||{jejak:{}};
+  const bag = t.ada ? Object.entries(t.arah).map(([kk,v])=>({k:kk,t:v.t,n:t.hitung[kk]||0,w:v.w,warna:WARNA_ARAH[v.w]||'var(--pri-vivid)'})) : [];
+  const pasti = bag.filter(b=>b.w!=='netral').reduce((a,b)=>a+b.n,0);
+  const sumband = `<section class="card repsum">
+      ${t.ada?`<div class="repd">${donatSvg(bag, String(pasti), 'with a conclusion')}</div>`:''}
+      <div class="repstats">
+        <div class="kcell"><div class="kv tnum">${L.bukti.length}</div><div class="kl">Exhibits examined</div></div>
+        <div class="kcell"><div class="kv tnum">${esc(String(ig.jejak.entri||0))}</div><div class="kl">${ig.jejak.utuh?'SHA-256 entries, chain unbroken':'Trail broken'}</div></div>
+        ${t.ada?`<div class="kcell"><div class="kv tnum">${t.jumlah}</div><div class="kl">Files assessed</div></div>`:''}
+        ${kr.ada?`<div class="kcell"><div class="kv tnum">${kr.tersusun}<small>/${kr.jumlah}</small></div><div class="kl">Timeline events</div></div>`:''}
+      </div>
+    </section>`;
+  return `<div class="page">
+    <div class="ph"><h1>Report</h1><span class="sub">${esc(L.kasus)} · created ${esc((L.dibuat||'').replace('T',' ').slice(0,19))}</span>
+      <div class="acts"><a class="btn pri" href="/api/laporan.pdf" download>${ic('download',16)}Download PDF</a></div></div>
+    ${sumband}
+    <div class="grid g2">
+      ${kartu('Objective and scope', `<div class="rows">${br('Objective', esc(L.tujuan))}${br('Question', esc(L.tanya))}
+        ${br('Case directory', `<span class="path" style="color:var(--ink)">${esc(L.direktori)}</span>`)}${br('Output', `<span class="path" style="color:var(--ink)">${esc(L.keluaran)}</span>`)}</div>`, {ikon:'arrow', warna:'o'})}
+      ${kartu('Integrity', `<div class="rows">
+        ${br('Examination trail', `<span class="badge ${ig.jejak.utuh?'b-ok':'b-bad'}">${ic('chain',13)}${esc(ig.jejak.entri)} SHA-256 entries, ${ig.jejak.utuh?'in order and unbroken':'broken at entry '+esc(ig.jejak.rusak_di)}</span>`)}
+        ${br('Exhibits', 'Opened read only. All output written to the output directory.')}
+        ${(ig.perkakas||[]).map(p=>br(p.nama, `<span class="path" style="color:var(--ink)">${esc(p.jalur||'not installed')}</span>`)).join('')}
+        ${ig.mesin && !(ig.perkakas||[]).some(p=>p.jalur===ig.mesin.folder)?br('Correlation engine', `<span class="path" style="color:var(--ink)">${esc(ig.mesin.folder)}</span>`):''}</div>`, {ikon:'shield', warna:'g'})}
+    </div>
+    ${kartu('Exhibits examined', `<div class="rows">${L.bukti.map(b=>br(b.nama, `${esc(b.peran)}, ${esc(b.ket)}${b.ukuran?` · ${esc(b.ukuran)}`:''}${b.sha256?` <span class="shachip" title="SHA-256 ${esc(b.sha256)}">${ic('check',12)}SHA-256</span>`:''}`)).join('')}
+      ${br('Windows traces', esc(L.jejak_ada.join(', ')||'none'))}${L.jejak_tidak.length?br('Not found', esc(L.jejak_tidak.join(', '))):''}</div>`, {ikon:'hash', meta:jml(L.bukti.length,'exhibit')})}
+    <div class="grid g2">
+      ${kartu('Procedure carried out', `<div class="plan">${L.prosedur.map(l=>`<div class="pstep">${mk('selesai',18)}<span class="pno tnum">${String(l.nomor).padStart(2,'0')}</span>
+          <div class="pnm"><b title="${esc(l.ringkas||l.status)}">${esc(l.nama)}</b></div><span class="dur tnum">${esc(l.durasi||'')}</span></div>`).join('')}
+          ${(L.gugur||[]).map(g=>`<div class="pstep"><span class="pno">·</span><div class="pnm"><b style="color:var(--ink2)">Dropped: ${esc(g.nama)}</b><span>${esc(g.alasan)}</span></div></div>`).join('')}</div>`,
+        {ikon:'list', meta:jml(L.prosedur.length,'step')})}
+      <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      ${t.ada?kartu('Conclusion', barGraf(Object.entries(t.arah).map(([kk,v])=>({label:v.t, n:t.hitung[kk]||0, warna:WARNA_ARAH[v.w]||'var(--pri-vivid)'}))),
+        {ikon:'pie', meta:jml(t.jumlah,'file')}):''}
+      ${kr.ada?kartu('Event timeline', kronoRail(kr), {ikon:'clock', warna:'o', meta:esc(kr.tanggal||'')}):''}
+      </div>
+    </div>
+    ${L.batas.length?kartu('Limits of the conclusion', `<div class="rows">${L.batas.map(b=>br(b.hal, `<span style="color:var(--ink2)">${esc(b.sebab)}</span>`)).join('')}</div>`, {ikon:'warn', warna:'o', meta:jml(L.batas.length,'point')}):''}
+  </div>`;
+}
+
+function pDasbor(){
+  if(!S.k){
+    return `<div class="page">
+      <section class="hero"><canvas id="hero-cv"></canvas><div class="hero-in">
+        <div>
+          <span class="eyebrow">${ic('spark',14)}Storage media examination</span>
+          <h1 class="h1hero">Did the files on the medium<br>come from the computer?</h1>
+          <p class="hp">Point at one case directory. Every file is recognised by its contents, the procedure is derived from what is actually there, and every conclusion comes with its limits.</p>
+        </div>
+        <div class="next glass">
+          <span class="eyebrow">Start</span>
+          <b>Open a case</b>
+          <p>Exhibits are opened read only. All output goes to one subfolder inside the case directory.</p>
+          <button class="btn lite" data-act="pilih">${ic('folder',16)}Choose a case directory</button>
+        </div>
+      </div></section>
+      <div class="howflow">
+        ${[['search','01','Scan','Images, archives and Windows traces are recognised from their contents.'],
+           ['list','02','Examine','Only the steps the evidence supports are run, in order, each with a log.'],
+           ['pie','03','Conclude','Direction and time per file, plus a PDF report with a SHA-256 trail.']]
+          .map(([i,n,t,d],idx)=>`${idx?`<span class="harrow">${ic('arrow',18)}</span>`:''}<div class="hstep"><span class="hn tnum">${n}</span><span class="hi">${ic(i,24)}</span><b>${t}</b><p>${d}</p></div>`).join('')}
+      </div>
+      ${daftarKasus('Recent cases', S.daftar)}
+    </div>`;
+  }
+
+  const k = S.k, p = k.pindai, r = rencana(), f = fase(), j = k.jejak || {};
+  const A = !p ? ['Scan the case directory','persiapan','refresh','The scan decides what evidence is available.']
+    : !k.tujuan ? ['Set an objective','persiapan','arrow','The objective decides which procedure applies.']
+    : !k.izin ? ['Approve access','persiapan','shield','The procedure is derived once the read-only access statement is given.']
+    : (r && r.selesai < r.langkah.length) ? ['Run the procedure','jalankan','play','Next step: '+((r.langkah.find(x=>x.status!=='selesai')||{}).nama||'-')]
+    : ['View findings','hasil','pie','Every step of the procedure has finished.'];
+  const nCitra = p ? p.citra.length : 0, nJejak = p ? Object.values(p.artefak).filter(a=>a.status==='ada').length : 0;
+  const t = S.temuan;
+  const fasa = ['Evidence','Examination','Findings','Report'].map((l,i)=>
+    `<span class="${i<f?'done':i===f?'on':''}">${i<f?mk('selesai',13):`<b style="font-size:11px;font-variant-numeric:tabular-nums">${i+1}</b>`}${l}</span>`).join('');
+
+  const strip = [
+    [p ? nCitra+nJejak : 'n/a', p ? `${jml(nCitra,'image')}, ${jml(nJejak,'trace kind')}` : 'Exhibits not identified yet'],
+    [r ? `${r.selesai}<small>/${r.langkah.length}</small>` : 'n/a', r ? 'Procedure steps finished' : 'Procedure not derived yet'],
+    [j.entri||0, j.utuh===false ? `Trail broken at #${esc(j.rusak_di)}` : 'Trail entries, chain unbroken'],
+    [t&&t.ada ? (t.hitung.pc_to_usb||0)+`<small>/${t.jumlah}</small>` : 'n/a', t&&t.ada ? 'Copied from the computer' : 'No conclusion yet'],
+  ].map(([n,l])=>`<div class="kcell"><div class="kv tnum">${n}</div><div class="kl">${l}</div></div>`).join('');
+
+  const arahData = t&&t.ada ? Object.entries(t.arah).map(([kk,v])=>({t:v.t, n:t.hitung[kk]||0, warna:WARNA_ARAH[v.w]||'var(--pri-vivid)'})) : [];
+  const cDir = kartu('Conclusion by direction',
+      t&&t.ada ? donat(arahData) : kosongIsi('pie','No conclusion yet','Run the procedure through to <b>Determine direction and time</b>.'),
+      {ikon:'pie', meta: t&&t.ada ? `${t.jumlah} files` : ''});
+  const cChrono = kartu('Chronology', kronoRail(S.kronologi),
+      {ikon:'clock', warna:'b', meta: S.kronologi&&S.kronologi.tanggal ? esc(S.kronologi.tanggal) : ''});
+  const cProc = kartu('Procedure', r ? `<div class="ringwrap">${cincin(r.selesai, r.langkah.length, 116, 12, 'steps done')}
+      <div class="steplist">${r.langkah.map(l=>`<div class="stepi">${mk(l.status,16)}<span class="ell ${l.status==='selesai'?'on':''}">${esc(l.nama)}</span></div>`).join('')}</div></div>`
+      : kosongIsi('list','Not derived yet','Scan, choose an objective, then approve access.'),
+      {ikon:'list', warna:'o', meta: r?`<button class="btn sm sec" data-go="jalankan">Open ${ic('chev',14)}</button>`:''});
+  const cOut = kartu('Output directory',
+      `<div class="outhead"><div class="path2 ell">${esc(k.keluaran)}</div><p class="cdesc" style="margin:7px 0 0">Every result, log and the examination trail is written here. Exhibits are never changed.</p></div>${keluaranIsi()}`,
+      {ikon:'folder', warna:'g', meta: S.keluaran&&S.keluaran.jumlah ? jml(S.keluaran.jumlah,'file') : ''});
+
+  return `<div class="page">
+    <section class="hero"><canvas id="hero-cv"></canvas><div class="hero-in">
+      <div>
+        <span class="eyebrow">${ic('folder',14)}Case directory</span>
+        <h1 class="h1hero">${esc(k.nama)}</h1>
+        <div class="hp path" style="color:#9FB6DC">${esc(k.kasus)}</div>
+        ${r?`<div class="goal">${ic('shield',16)}${esc(r.nama)}</div>`:''}
+        <div class="phase">${fasa}</div>
+      </div>
+      <div class="next glass">
+        <span class="eyebrow">Next</span>
+        <b>${esc(A[0])}</b>
+        <p>${esc(A[3])}</p>
+        <button class="btn lite" data-go="${A[1]}">${ic(A[2],16)}${esc(A[0])}</button>
+      </div>
+    </div></section>
+    <div class="kstrip">${strip}</div>
+    <div class="dgrid"><div class="dcol">${cDir}${cOut}</div><div class="dcol">${cProc}${cChrono}</div></div>
+    ${daftarKasus('Other cases', S.daftar.filter(b=>b.folder!==k.kasus))}
+  </div>`;
+}
+
+/* ===================================================== interactive particle wave (3D-ish)
+   A grid of points rides a slow wave, tilted for depth and projected with a little
+   perspective. The whole field drifts toward the pointer (parallax) and a soft
+   ripple follows the cursor, lifting and nudging the points it passes over.
+   Pure canvas: no network, no images. Honours reduced motion (static frame, no pointer). */
+function WaveField(canvas, opts){
+  const o = Object.assign({cols:60, rows:30, cell:32, amp:24, tilt:0.6, speed:0.00042, reach:150}, opts||{});
+  const ctx = canvas.getContext('2d');
+  let W=0,H=0,DPR=1,raf=0,t0=performance.now(),colA,colB,running=false;
+  let pxT=null,pyT=null,pxE=0,pyE=0,amt=0,amtT=0,parX=0,parY=0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function colors(){ const cs=getComputedStyle(document.documentElement);
+    colA = (cs.getPropertyValue('--pri2')||'#4F9BFF').trim();
+    colB = (cs.getPropertyValue('--pri')||'#2563EB').trim(); }
+  function size(){ const r=canvas.getBoundingClientRect(); DPR=Math.min(2,window.devicePixelRatio||1);
+    W=Math.max(1,r.width); H=Math.max(1,r.height); canvas.width=W*DPR; canvas.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+    if(pxT==null){ pxE=W/2; pyE=H/2; } }
+  function hex(h){ h=h.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join('');
+    return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
+  function onMove(e){ const r=canvas.getBoundingClientRect();
+    const x=e.clientX-r.left, y=e.clientY-r.top;
+    if(x>=-40&&x<=r.width+40&&y>=-40&&y<=r.height+40){ pxT=x; pyT=y; amtT=1; } else { amtT=0; } }
+  function draw(now){
+    const t=(now-t0)*o.speed;
+    if(pxT==null){ pxT=W/2; pyT=H/2; }
+    pxE+=(pxT-pxE)*0.09; pyE+=(pyT-pyE)*0.09; amt+=(amtT-amt)*0.05;
+    parX+=(((pxE-W/2)*0.045*amt)-parX)*0.06; parY+=(((pyE-H/2)*0.03*amt)-parY)*0.06;
+    ctx.clearRect(0,0,W,H);
+    const cx=W*0.5+parX, cz=H*0.52+parY, span=o.cols*o.cell, cA=hex(colA), cB=hex(colB);
+    const cosT=Math.cos(o.tilt), sinT=Math.sin(o.tilt), reach2=o.reach*o.reach;
+    for(let gy=0; gy<o.rows; gy++){
+      for(let gx=0; gx<o.cols; gx++){
+        const wx=(gx-o.cols/2)*o.cell, wy=(gy-o.rows/2)*o.cell;
+        const d=Math.sqrt(wx*wx+wy*wy)/span;
+        const z=Math.sin(wx*0.012 + t*2.2)*o.amp + Math.cos(wy*0.014 - t*1.7)*o.amp + Math.sin(d*7 - t*2.6)*o.amp*0.7;
+        const ry=wy*cosT - z*sinT;
+        const persp=620/(620+ry+260);
+        let px=cx + wx*persp, py=cz + ry*persp;
+        let bump=0;
+        if(amt>0.01){ const dx=px-pxE, dy=py-pyE, dd=dx*dx+dy*dy;
+          if(dd<reach2*5){ const g=Math.exp(-dd/reach2)*amt; bump=g;
+            const dl=Math.sqrt(dd)||1; px+=dx/dl*g*16; py+=dy/dl*g*16; } }
+        if(px<-20||px>W+20||py<-20||py>H+20) continue;
+        const lift=Math.min(1.3,(z+o.amp*1.7)/(o.amp*3.4) + bump*0.95);
+        const a=Math.max(0,Math.min(1,(0.14+lift*0.6)*persp*1.1));
+        const rad=Math.max(0.5,(0.7+lift*1.9)*persp);
+        const mix=Math.max(0,Math.min(1,lift));
+        const R=Math.round(cB[0]+(cA[0]-cB[0])*mix), G=Math.round(cB[1]+(cA[1]-cB[1])*mix), B=Math.round(cB[2]+(cA[2]-cB[2])*mix);
+        ctx.beginPath(); ctx.fillStyle=`rgba(${R},${G},${B},${a.toFixed(3)})`; ctx.arc(px,py,rad,0,6.283); ctx.fill();
+        if(lift>0.72 && persp>0.5){ ctx.beginPath(); ctx.fillStyle=`rgba(${R},${G},${B},${(a*(0.18+bump*0.5)).toFixed(3)})`; ctx.arc(px,py,rad*(3.2+bump*4),0,6.283); ctx.fill(); }
+      }
+    }
+    if(running && !reduce) raf=requestAnimationFrame(draw);
+  }
+  return {
+    start(){ colors(); size(); running=true;
+      if(reduce){ draw(performance.now()); }
+      else { window.addEventListener('pointermove', onMove, {passive:true}); cancelAnimationFrame(raf); raf=requestAnimationFrame(draw); } },
+    stop(){ running=false; cancelAnimationFrame(raf); window.removeEventListener('pointermove', onMove); },
+    resize(){ size(); if(reduce) draw(performance.now()); },
+    recolor(){ colors(); if(reduce) draw(performance.now()); }
+  };
+}
+let heroCanvas=null, landingCanvas=null;
+function startHero(){
+  const cv=$('#hero-cv'); if(!cv) return;
+  if(heroCanvas) heroCanvas.stop();
+  heroCanvas=WaveField(cv,{amp:22,tilt:0.66,speed:0.0004,cell:30}); heroCanvas.start();
+}
+
+/* ------------------------------------------------------------ folder picker */
+async function bukaTelusur(awal){ S.telusur = await api.get('/api/telusur?path=' + encodeURIComponent(awal||'')); gambarTelusur(); }
+function gambarTelusur(){
+  const t = S.telusur || {folder:[]};
+  $('#modal').innerHTML = `<div class="scrim" data-close-scrim>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mjudul">
+      <div class="mh"><span class="ch-ico" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--pri-soft);color:var(--pri-txt)">${ic('folder',20)}</span>
+        <h2 id="mjudul">Choose a case directory</h2><button class="ibtn" data-close aria-label="Close">${ic('close',18)}</button></div>
+      <label class="field">Path (type a path and press Enter to jump there)
+        <input type="text" id="tl_path" class="in" value="${esc(t.path||'')}" placeholder="E:\\RM FIX\\03_UPLOAD_GITHUB\\2_artefak_web" spellcheck="false"></label>
+      <div class="flist">
+        ${t.induk?`<button class="fitem" data-tl="${esc(t.induk)}">${ic('up',17)}<b>One level up</b></button>`:''}
+        ${(t.folder||[]).map(f=>`<button class="fitem" data-tl="${esc(f.path)}">${ic('folder',17)}<span class="ell" style="flex:1">${esc(f.nama)}</span><span style="color:var(--ink3)">${ic('chev',15)}</span></button>`).join('')
+          || '<p class="muted" style="padding:14px;margin:0">No subfolder.</p>'}
+      </div>
+      <label class="field">Output folder name (created inside the case directory)
+        <input type="text" id="tl_out" class="in" value="${esc((S.k&&S.k.tulis)||'_rm_out')}" spellcheck="false"></label>
+      <div class="mf"><button class="btn sec" data-close>Cancel</button>
+        <button class="btn pri" data-act="pakai">${ic('check',16)}Use this folder</button></div>
+    </div></div>`;
+  const inp = $('#tl_path');
+  inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); bukaTelusur(inp.value.trim()); } });
+  setTimeout(()=>inp.focus(), 30);
+}
+function toastUlang(r, pesan){
+  const n = ((r||{}).ulang||[]).length;
+  toast(n ? `${esc(pesan)}. ${jml(n,'step')} must run again for the findings to match.` : esc(pesan));
+  if(n){ S.temuan=S.kronologi=S.laporan=null; }
+}
+
+/* ------------------------------------------------------------ actions */
+async function aturZona(kunci, nilai){
+  let r; try { r = await api.post('/api/atur', {[kunci]: nilai}); } catch(err){ await muat(); return; }
+  await muat(); toastUlang(r, 'Time zone saved');
+}
+document.addEventListener('click', async e => {
+  const scrim = e.target.closest('[data-close-scrim]');
+  if(scrim && e.target === scrim){ $('#modal').innerHTML=''; return; }
+  const t = e.target.closest('[data-go],[data-act],[data-buka],[data-tujuan],[data-peran],[data-sel],[data-run],[data-saring],[data-tl],[data-close],[data-copy],[data-step]');
+  if(!t) return;
+  const d = t.dataset;
+  try{
+  if('close' in d){ if(t.closest('#modal')) $('#modal').innerHTML=''; else { S.sel=null; S.selTutup=true; render(); } return; }
+  if('copy' in d){ try{ await navigator.clipboard.writeText(S.log||''); toast('Run log copied'); }
+                   catch(err){ toast('Copy is not allowed here. Select the log text and press Ctrl+C.'); } return; }
+  if(d.tl){ await bukaTelusur(d.tl); return; }
+  if(d.go){ go(d.go); return; }
+  if(d.buka){ await api.post('/api/kasus', {folder:d.buka}); S.sel=null; S.selTutup=false; S.temuan=S.kronologi=S.laporan=null;
+              S.saring=null; S.cari=''; kunciAuto=false; go('persiapan'); return; }
+  if(d.saring !== undefined){
+    const atas = t.closest('#files') && !('resetCari' in d) ? null : $('#view').scrollTop;
+    S.saring = d.saring || null; if('resetCari' in d) S.cari='';
+    render();
+    if(atas !== null) $('#view').scrollTop = atas;
+    else { const f = document.querySelector('.fbar'), v = $('#view');
+           if(f) v.scrollTop += f.getBoundingClientRect().top - v.getBoundingClientRect().top - 12; }
+    return; }
+  if(d.sel){ S.sel = d.sel; S.selTutup=false; S.log=''; render(); await muat(); return; }
+  if(d.step){ const inp = document.querySelector(`[data-atur="${d.step}"]`);
+    const v = Math.max(-14, Math.min(14, Number(inp.value||0) + Number(d.d))); inp.value = v; await aturZona(d.step, v); return; }
+  if(d.act==='tema'){ gantiTema(); return; }
+  if(d.act==='notif'){
+    if(!S.notif && 'Notification' in window && Notification.permission==='default'){ try{ await Notification.requestPermission(); }catch(err){} }
+    S.notif = !S.notif; simpanLokal('rm_notif', S.notif?'1':'0');
+    const izin = ('Notification' in window) ? Notification.permission : 'unsupported';
+    toast(S.notif ? (izin==='granted' ? 'Notifications on. You will be told when a step finishes.'
+                                      : 'Notifications on inside this page. The browser has not allowed desktop notifications.')
+                  : 'Notifications off');
+    renderTop(); return;
+  }
+  if(d.act==='pilih'){ await bukaTelusur((S.k&&S.k.kasus) || ''); return; }
+  if(d.act==='pakai'){
+    const folder = $('#tl_path').value.trim(), tulis = $('#tl_out').value.trim() || '_rm_out';
+    if(!folder){ toast('The folder path is empty'); return; }
+    await api.post('/api/kasus', {folder, tulis});
+    $('#modal').innerHTML='';
+    S.sel=null; S.selTutup=false; S.temuan=S.kronologi=S.laporan=null; S.saring=null; S.cari=''; kunciAuto=false;
+    go('persiapan'); toast('Case directory opened'); return;
+  }
+  if(d.act==='pindai'){
+    toast('Scanning the case directory…');
+    const r = await api.post('/api/pindai'); await muat();
+    const p = r.pindai, n = p.citra.length + p.arsip.length + Object.values(p.artefak).filter(a=>a.status==='ada').length;
+    toast(`${jml(n,'evidence source')} recognised out of ${p.diperiksa} files`); return;
+  }
+  if(d.tujuan){ await api.post('/api/tujuan', {tujuan:d.tujuan}); await muat(); toast('Objective set'); return; }
+  if(d.peran){ const r = await api.post('/api/atur', {peran:{[d.peran]: d.nilai}}); await muat(); toastUlang(r, 'Role saved'); return; }
+  if(d.act==='izin'){ await api.post('/api/izin'); kunciAuto=false; await muat(); toast('Access approved. The procedure was derived from the scan.'); return; }
+  if(d.run){ await api.post('/api/langkah/'+d.run); S.sel=d.run; S.tadiBekerja=true; await muat(); return; }
+  if(d.act==='jalankan'){ kunciAuto=false; await api.post('/api/jalankan'); S.tadiBekerja=true; await muat(); toast('Procedure started'); return; }
+  if(d.act==='ulang'){
+    if(!confirm('Start the procedure over?\n\nPrevious results are set aside. Settings and the examination trail are kept.')) return;
+    await api.post('/api/ulang'); S.temuan=S.kronologi=S.laporan=null; kunciAuto=false; S.sel=null; await muat();
+    toast('Procedure reset. Run it again to get fresh findings.'); return;
+  }
+  }catch(err){ /* the server's message has already been shown */ }
+});
+document.addEventListener('change', async e => {
+  const el = e.target;
+  if(el.dataset.atur){
+    if(el.dataset.atur.startsWith('zona')){
+      const v = Number(el.value);
+      if(!Number.isInteger(v) || v < -14 || v > 14){ toast('Use a whole number of hours between −14 and +14'); await muat(); return; }
+      await aturZona(el.dataset.atur, v); return;
+    }
+    let r; try { r = await api.post('/api/atur', {[el.dataset.atur]: el.value.trim()}); } catch(err){ await muat(); return; }
+    await muat(); toastUlang(r, 'Setting saved'); return;
+  }
+  if(el.dataset.serial){
+    let r; try { r = await api.post('/api/atur', {serial:{[el.dataset.serial]: el.value.trim()}}); } catch(err){ await muat(); return; }
+    await muat(); toastUlang(r, 'Serial number saved'); return;
+  }
+});
+document.addEventListener('input', e => {
+  if(e.target.id === 'cari'){ S.cari = e.target.value; const f = $('#files'); if(f && S.temuan) f.innerHTML = barisBerkas(S.temuan); }
+});
+document.addEventListener('keydown', e => {
+  if(e.key!=='Escape') return;
+  if($('#modal').innerHTML){ $('#modal').innerHTML=''; return; }
+  if(!$('#landing').hidden) return;
+  if(S.page==='jalankan' && S.sel){ S.sel=null; S.selTutup=true; render(); }
+});
+
+/* ============================================================ landing */
+const LD_READS = [
+  ['USN journal','clock'], ['LNK shortcuts','chain'], ['Jump lists','list'], ['Shellbags','folder'],
+  ['SetupAPI log','usb'], ['USB registry','hash'], ['Disk images (E01, raw)','box'], ['ZIP / 7z archives','file']
+];
+const LD_KARTU = [
+  ['01','Read only by design','Exhibits are opened read only. Everything Unplugged writes goes to one output folder inside the case.','shield'],
+  ['02','Procedure from the evidence','Only the steps the evidence actually supports are run, in order, each with its own log.','list'],
+  ['03','Direction and time per file','Copied from the computer, created on the medium, or cannot be determined, each with its own time window.','clock'],
+  ['04','SHA-256 trail','Every action is chained to the one before it, so a record changed later shows.','chain'],
+  ['05','Report in one click','A PDF with the procedure carried out, the findings, and the limits of each conclusion.','doc'],
+  ['06','Stages that unlock','Findings open only after every step finishes, and close again if a result no longer holds.','lock'],
+];
+function ldCaseCard(b){
+  const gone=b.ada===false;
+  return `<button class="ld-case ${gone?'gone':''}" data-buka="${esc(b.folder)}" title="${esc(b.folder)}">
+    <span class="ic">${ic('folder',20)}</span><span class="nm ell">${esc(b.nama)}</span>
+    <span class="pth">${esc(b.folder)}</span>
+    ${gone?`<span class="badge b-bad">${ic('warn',13)}Folder not found</span>`
+          :`<span class="badge b-idle">Output to ${esc(b.tulis||'_rm_out')}</span>`}</button>`;
+}
+function ldPastBody(){
+  const n = S.daftar.length;
+  return n ? `<div class="ld-cases">${S.daftar.slice(0,6).map(ldCaseCard).join('')}</div>`
+    : `<div class="ld-empty"><span class="ic">${ic('folder',26)}</span><p>No case has been opened yet. Choose a case directory to begin. It stays on this computer and is read only.</p>
+       <button class="ld-primary" data-act="pilih">${ic('folder',16)}Open your first case</button></div>`;
+}
+function pLanding(){
+  const n = S.daftar.length;
+  const past = ldPastBody();
+  return `<nav class="ld-nav" id="ld-nav">
+      <span class="lb">Un<span class="bt">plugged</span></span>
+      <span class="sp"></span>
+      <button class="lk hidesm" data-ld-ke="ld-feat">How it works</button>
+      <button class="lk hidesm" data-ld-ke="ld-past">Your past work${n?`<span class="cnt">${n}</span>`:''}</button>
+      <button class="lk" data-go="dasbor">Dashboard</button>
+      <button class="ld-cta-sm" data-act="pilih">Open a case</button>
+    </nav>
+    <div class="ld-in">
+      <canvas id="ld-cv" class="ld-bg"></canvas>
+      <header class="ld-hero"><div class="ld-wrap ld-center">
+        <h1 class="ld-h1">Trace a file to <span class="em">where it came from.</span></h1>
+        <p class="ld-sub">Unplugged examines a disk image and its Windows traces, then tells you, per file, whether it was copied from the computer, created on the medium, or cannot be determined, and the time window it happened in.</p>
+        <div class="ld-acts">
+          <button class="ld-primary" data-act="pilih">${ic('folder',18)}Start a case ${ic('arrow',18)}</button>
+          <button class="ld-ghost" data-ld-ke="ld-feat">See how it works</button>
+        </div>
+        <span class="ld-cap"><span class="dot"></span>Runs entirely on this computer, nothing is uploaded</span>
+        <div class="ld-scroll"><i></i>Scroll</div>
+      </div></header>
+
+      <section class="ld-reads reveal"><p class="ld-small">Reads the evidence you already have</p>
+        <div class="ld-marquee">
+          <div class="ld-track">${(()=>{const row=LD_READS.map(([t,i])=>`<span class="ld-chip">${ic(i,16)}${esc(t)}</span>`).join(''); return row+`<span aria-hidden="true" style="display:contents">${row}</span>`;})()}</div>
+        </div>
+      </section>
+
+      <section class="ld-feat ld-wrap" id="ld-feat">
+        <div class="lead reveal ld-center"><p class="ld-small">How it works</p><h2>Built so a conclusion can be trusted.</h2>
+          <p class="lead-p">Nothing is guessed and nothing is computed twice. The procedure follows the evidence, and every limit of a conclusion is stated plainly.</p></div>
+        <div class="ld-cards">
+          ${LD_KARTU.map(([n,h,p,i],idx)=>`<article class="fcard reveal" style="transition-delay:${idx*55}ms"><span class="fi">${ic(i,24)}</span><span class="fn">${n}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join('')}
+        </div>
+      </section>
+
+      <section class="ld-past ld-wrap" id="ld-past">
+        <div class="ld-pasthead reveal ld-center"><p class="ld-small">Your past work</p><h2>Pick up where you left off.</h2>
+          <button class="ld-ghost" id="ld-dashbtn" data-go="dasbor" style="margin-top:22px;padding:13px 22px!important;${n?'':'display:none'}">${ic('home',16)}Open dashboard</button></div>
+        <div class="reveal ld-pastwrap" id="ld-pastbody">${past}</div>
+      </section>
+
+      <footer class="ld-foot ld-wrap">
+        <span class="lb">Un<span class="bt">plugged</span></span>
+        <span class="sp"></span>
+        <span class="note">Local only, 127.0.0.1, exhibits opened read only</span>
+        <span class="links"><button data-ld-ke="ld-feat">How it works</button><button data-go="dasbor">Dashboard</button></span>
+      </footer>
+    </div>`;
+}
+function renderLanding(){ /* refresh only the dynamic bits (past work), keep the canvas running */
+  const host=$('#landing'); if(host.hidden) return;
+  const body=$('#ld-pastbody'); if(body){ body.innerHTML=ldPastBody(); body.classList.add('vis'); }
+  const dash=$('#ld-dashbtn'); if(dash) dash.style.display = S.daftar.length?'':'none';
+  const cnt=$('#ld-nav .cnt'); const n=S.daftar.length;
+  if(cnt) cnt.textContent = n||'';
+}
+function ldObserve(){
+  const els = document.querySelectorAll('#landing .reveal');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ els.forEach(x=>x.classList.add('vis')); return; }
+  const io = new IntersectionObserver((ents)=>{ ents.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('vis'); io.unobserve(en.target); } }); }, {threshold:.12});
+  els.forEach(x=>io.observe(x));
+  const nav=$('#ld-nav'), host=$('#landing');
+  host.addEventListener('scroll', ()=>{ nav.classList.toggle('stuck', host.scrollTop>24); }, {passive:true});
+}
+function bukaLanding(animasi){
+  const el = $('#landing');
+  if(!el.hidden) return;
+  el.innerHTML = pLanding(); el.hidden = false; el.scrollTop = 0;
+  document.querySelector('.frame').inert = true; document.body.classList.add('on-ld');
+  if(heroCanvas) heroCanvas.stop();
+  const cv=$('#ld-cv'); if(cv){ if(landingCanvas) landingCanvas.stop(); landingCanvas=WaveField(cv,{amp:30,tilt:0.6,speed:0.0005,cell:32,cols:66,rows:30}); landingCanvas.start(); }
+  ldObserve();
+  if(location.hash.slice(1)!=='mulai') history.replaceState(null,'','#mulai');
+  document.title='Unplugged';
+}
+function tutupLanding(animasi){
+  const el = $('#landing'); if(el.hidden) return;
+  el.hidden = true; el.innerHTML='';
+  if(landingCanvas){ landingCanvas.stop(); landingCanvas=null; }
+  document.querySelector('.frame').inert = false; document.body.classList.remove('on-ld');
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-ld-ke]'); if(!t || !t.closest('#landing')) return;
+  const s = document.getElementById(t.dataset.ldKe);
+  if(s) s.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+});
+
+/* resize: keep canvases crisp */
+let rz; addEventListener('resize', ()=>{ clearTimeout(rz); rz=setTimeout(()=>{
+  if(heroCanvas && $('#hero-cv')) heroCanvas.resize();
+  if(landingCanvas && $('#ld-cv')) landingCanvas.resize();
+}, 150); });
+
+/* ================================================================ start */
+(async () => {
+  render();
+  try { await muat(); } catch(e){ /* shown already */ }
+  if(mulaiDiLanding) bukaLanding();
+})();
+</script>
+</body>
+</html>
