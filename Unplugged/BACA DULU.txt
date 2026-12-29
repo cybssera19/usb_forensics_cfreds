@@ -1,0 +1,20 @@
+UNPLUGGED - forensik media penyimpanan (berjalan lokal di komputer ini)
+
+CARA MENJALANKAN
+  Klik dua kali:  JALANKAN UNPLUGGED.bat
+
+  Browser akan terbuka otomatis ke  http://127.0.0.1:5058
+  Semua berjalan di 127.0.0.1 (komputer ini saja), tidak ada yang diunggah.
+  Untuk berhenti: tutup jendela hitam (command prompt) nya.
+
+ISI FOLDER (jangan dipindah / dihapus)
+  JALANKAN UNPLUGGED.bat  -> ini yang kamu jalankan
+  app_v3.py / app.py      -> program
+  rmcore\                 -> logika pemeriksaan
+  ui_v3\                  -> tampilan (termasuk font & gambar, offline)
+  kasus.json              -> daftar kasus terakhir yang dibuka
+
+CATATAN
+  - Butuh Python terpasang. Flask dipasang otomatis saat pertama kali jalan.
+  - Folder ini harus tetap berada di dalam  F:\RM FIX\  supaya mesin korelasi
+    (03_UPLOAD_GITHUB\1_kode\src) tetap ketemu otomatis.
